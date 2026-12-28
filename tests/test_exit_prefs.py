@@ -75,21 +75,21 @@ def test_geo_options_normalize_and_match():
     assert normalize_exit_pref("tudo") is None
     # países múltiplos, dedupe, ordena por nome
     p = normalize_exit_pref({"mode": "countries", "countries": ["fr", "DE", "de"]})
-    assert p["mode"] == "countries" and p["countries"] == ["DE", "FR"]
-    assert p["label"] == "Países: Alemanha, França"
-    assert pref_summary(p) == "countries:DE,FR"
+    assert p["mode"] == "countries" and p["countries"] == ["FR", "DE"]
+    assert p["label"] == "Countries: France, Germany"
+    assert pref_summary(p) == "countries:FR,DE"
     # atalho sem mode
     assert normalize_exit_pref({"countries": ["BR"]})["countries"] == ["BR"]
     # continente por código/nome/inglês
     for raw in ("EU", "Europa", "europe", " eu "):
         r = normalize_exit_pref({"mode": "region", "region": raw})
-        assert r == {"mode": "region", "region": "EU", "label": "Continente: Europa"}
+        assert r == {"mode": "region", "region": "EU", "label": "Continent: Europe"}
     assert normalize_exit_pref({"mode": "region", "region": "América do Sul"})["region"] == "SA"
     # cidade com e sem país
     c = normalize_exit_pref({"mode": "city", "city": "  São   Paulo ", "country": "br"})
-    assert c == {"mode": "city", "city": "São Paulo", "country": "BR", "label": "Cidade: São Paulo (BR)"}
+    assert c == {"mode": "city", "city": "São Paulo", "country": "BR", "label": "City: São Paulo (BR)"}
     assert pref_summary(c) == "city:sao paulo@BR"
-    assert normalize_exit_pref({"mode": "city", "city": "Berlim"})["label"] == "Cidade: Berlim"
+    assert normalize_exit_pref({"mode": "city", "city": "Berlim"})["label"] == "City: Berlim"
     # erros
     for bad in (
         {"mode": "countries", "countries": []},
@@ -103,7 +103,7 @@ def test_geo_options_normalize_and_match():
         with pytest.raises(ValueError):
             normalize_exit_pref(bad)
 
-    assert pref_label(None) == "Qualquer saída (tudo)"
+    assert pref_label(None) == "Any exit (all)"
     assert pref_label({"label": "Países: Brasil"}) == "Países: Brasil"
     # matching por país/continente/cidade (sem acento)
     geo_sp = {"country": "BR", "country_name": "Brasil", "region": "SA", "region_name": "América do Sul", "city": "São Paulo"}
@@ -121,7 +121,9 @@ def test_geo_options_normalize_and_match():
     # catálogo da UI
     opts = public_options()
     assert len(opts["countries"]) == len(COUNTRIES) and len(opts["continents"]) == 7
-    assert any(c["code"] == "BR" and c["continent_name"] == "América do Sul" for c in opts["countries"])
+    assert any(c["code"] == "BR" and c["continent_name"] == "South America" for c in opts["countries"])
+    opts_pt = public_options("pt")
+    assert any(c["code"] == "BR" and c["name"] == "Brasil" and c["continent_name"] == "América do Sul" for c in opts_pt["countries"])
     names = [c["name"] for c in opts["countries"]]
     assert names == sorted(names, key=normalize_text)
 
@@ -133,7 +135,7 @@ def test_geoip_lookup_adds_region_from_local_catalog():
         "200.160.2.3": {"country": {"iso_code": "BR", "names": {"pt-BR": "Brasil", "en": "Brazil"}}, "city": {"names": {"en": "São Paulo"}}},
     })
     us = g.lookup("8.8.8.8")
-    assert us["country"] == "US" and us["region"] == "NA" and us["region_name"] == "América do Norte"
+    assert us["country"] == "US" and us["region"] == "NA" and us["region_name"] == "North America"
     br = g.lookup("200.160.2.3")
     assert br["region"] == "SA" and br["city"] == "São Paulo"
     assert exit_pref_matches({"mode": "countries", "countries": ["US"]}, us) is True
@@ -144,7 +146,7 @@ def test_gateway_geo_metadata_and_matching(tmp_path):
     state = make_state(tmp_path)
     gws = state.gateways_info()
     assert gws[0]["geo"]["country"] == "BR" and gws[0]["geo"]["city"] == "São Paulo"
-    assert gws[0]["geo"]["region"] == "SA" and gws[0]["geo"]["region_name"] == "América do Sul"
+    assert gws[0]["geo"]["region"] == "SA" and gws[0]["geo"]["region_name"] == "South America"
     assert gws[0]["label"] == "Mullvad BR São Paulo 201"
     assert state.gateways_matching(None) == ["gw-1", "gw-2"]
     assert state.gateways_matching({"mode": "countries", "countries": ["BR"]}) == ["gw-1", "gw-2"]
@@ -185,7 +187,7 @@ def test_static_proxy_metadata_and_matching(tmp_path):
     assert p.matches({"mode": "region", "region": "EU"}) is True
     assert p.matches({"mode": "city", "city": "frankfurt"}) is True
     assert p.matches({"mode": "city", "city": "Berlim"}) is False
-    assert p.public()["geo"]["region_name"] == "Europa"
+    assert p.public()["geo"]["region_name"] == "Europe"
     assert "password" not in p.public() and p.public()["geo"]["label"] == "VPS Frankfurt"
     with pytest.raises(StaticEgressError):
         parse_proxy_entry({"name": "bad", "host": "h", "port": 1, "country": "ZZ"})

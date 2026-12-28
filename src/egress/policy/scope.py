@@ -264,14 +264,14 @@ class Scope:
         """Verifica se ``host`` (IP literal, domínio, host:port ou URL) está no escopo."""
         h = _norm_host(host)
         if not h:
-            return False, "alvo vazio"
+            return False, "empty target / alvo vazio"
         if "://" in h:
             # aceita URL por conveniência: extrai o hostname
             from urllib.parse import urlsplit
 
             h = _norm_host(urlsplit(h).hostname or "")
             if not h:
-                return False, "URL sem host"
+                return False, "URL without host / URL sem host"
         if "/" in h:
             # CIDR ou host/path
             candidate = h.split("/", 1)[0]
@@ -292,39 +292,39 @@ class Scope:
             if isinstance(ip, ipaddress.IPv6Address) and ip.ipv4_mapped is not None:
                 ip = ip.ipv4_mapped
             if not _is_public_ip(ip):
-                return False, f"IP {ip} não é público (bloqueado por política)"
+                return False, f"IP {ip} is not public (blocked by policy) / IP {ip} não é público (bloqueado por política)"
             if any(ip.version == n.version and ip in n for n in self.deny_cidrs):
-                return False, f"IP {ip} está na deny list do escopo"
+                return False, f"IP {ip} is in scope deny list / IP {ip} está na deny list do escopo"
             for net in self.allow_cidrs:
                 if ip.version == net.version and ip in net:
-                    return True, f"IP {ip} em allow.cidrs ({net})"
-            return False, f"IP {ip} fora da allowlist do escopo"
+                    return True, f"IP {ip} in allow.cidrs ({net}) / IP {ip} em allow.cidrs ({net})"
+            return False, f"IP {ip} not in scope allowlist / IP {ip} fora da allowlist do escopo"
 
         hostname = h.rstrip(".")
         if not hostname or not _ALLOWED_HOST_RE.match(hostname):
-            return False, "hostname inválido"
+            return False, "invalid hostname / hostname inválido"
         if _is_blocked_name(hostname):
-            return False, f"hostname local/privado bloqueado: {hostname}"
+            return False, f"local/private hostname blocked: {hostname} / hostname local/privado bloqueado: {hostname}"
         if "." not in hostname:
-            return False, f"hostname não qualificado (FQDN) não permitido: {hostname}"
+            return False, f"unqualified hostname (FQDN required) not allowed: {hostname} / hostname não qualificado (FQDN) não permitido: {hostname}"
         for pattern in self.allow_domains:
             if _match_domain(pattern, hostname):
-                return True, f"domínio {hostname} em allow.domains ({pattern})"
-        return False, f"domínio {hostname} fora da allowlist do escopo"
+                return True, f"domain {hostname} in allow.domains ({pattern}) / domínio {hostname} em allow.domains ({pattern})"
+        return False, f"domain {hostname} not in scope allowlist / domínio {hostname} fora da allowlist do escopo"
 
     def check_cidr(self, cidr: str) -> tuple[bool, str]:
         try:
             net = ipaddress.ip_network(cidr.strip(), strict=False)
         except ValueError:
-            return False, f"CIDR inválido: {cidr!r}"
+            return False, f"invalid CIDR: {cidr!r} / CIDR inválido: {cidr!r}"
         if not _is_public_network(net):
-            return False, f"CIDR {net} não é público (bloqueado por política)"
+            return False, f"CIDR {net} is not public (blocked by policy) / CIDR {net} não é público (bloqueado por política)"
         if any(net.version == d.version and net.overlaps(d) for d in self.deny_cidrs):
-            return False, f"CIDR {net} intersecta a deny list do escopo"
+            return False, f"CIDR {net} intersects scope deny list / CIDR {net} intersecta a deny list do escopo"
         for allowed in self.allow_cidrs:
             if net.version == allowed.version and net.subnet_of(allowed):
-                return True, f"CIDR {net} contido em {allowed}"
-        return False, f"CIDR {net} fora da allowlist do escopo"
+                return True, f"CIDR {net} contained in {allowed} / CIDR {net} contido em {allowed}"
+        return False, f"CIDR {net} not in scope allowlist / CIDR {net} fora da allowlist do escopo"
 
     # ------------------------------------------------------------------ info
     def to_dict(self) -> dict[str, Any]:

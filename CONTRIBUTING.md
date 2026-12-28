@@ -1,42 +1,42 @@
-# Contribuindo com o VExShade
+# Contributing to VExShade
 
-Obrigado pelo interesse em contribuir! O projeto é mantido pelo titular **TrueHacking** e distribuído
-sob a **VExShade Non-Commercial License 1.0** (veja [`LICENSE`](LICENSE) e [`COMMERCIAL.md`](COMMERCIAL.md)).
-Contribuições são bem-vindas desde que respeitem os termos abaixo.
+🌐 **Language:** **English** · [Português](CONTRIBUTING.pt-BR.md)
 
-## Antes de começar
+Thank you for your interest in contributing! The project is maintained by **TrueHacking** and distributed under the
+**VExShade Non-Commercial License 1.0** (see [`LICENSE`](LICENSE) and [`COMMERCIAL.md`](COMMERCIAL.md)). Contributions are
+welcome as long as they follow the terms below.
 
-- Leia [`SECURITY.md`](SECURITY.md) e nunca inclua segredos, `.env`, perfis VPN reais, credenciais de
-  proxies, escopos/logs de clientes ou dados pessoais em issues, commits ou PRs. Use apenas exemplos
-  públicos (`example.com`, faixas de documentação como `93.184.216.0/24` ou `203.0.113.0/24` quando o
-  teste aceitar).
-- O VExShade é uma ferramenta para **pentests e pesquisas autorizados**. Não abra issues pedindo ajuda
-  para atacar alvos sem autorização.
-- Para vulnerabilidades, siga [`SECURITY.md`](SECURITY.md) (relato privado), não abra issue pública.
+## Before you start
 
-## Ambiente de desenvolvimento
+- Read [`SECURITY.md`](SECURITY.md) and never include secrets, `.env`, real VPN profiles, proxy credentials, client
+  scopes/logs or personal data in issues, commits or PRs. Use only public examples (`example.com`, documentation ranges
+  such as `93.184.216.0/24` or `203.0.113.0/24` when the test accepts them).
+- VExShade is a tool for **authorized pentests and research**. Do not open issues asking for help attacking targets without
+  authorization.
+- For vulnerabilities, follow [`SECURITY.md`](SECURITY.md) (private report); do not open a public issue.
 
-Requisitos: Python 3.11+ (recomendado 3.12), Docker + Compose v2 e Node.js (apenas para checar a sintaxe
-do JS do dashboard).
+## Development environment
+
+Requirements: Python 3.11+ (3.12 recommended), Docker + Compose v2 and Node.js (only to check dashboard JS syntax).
 
 ```bash
-# 1) preparar configs locais (idempotente; não sobrescreve .env/scope existentes)
+# 1) prepare local configs (idempotent; never overwrites existing .env/scope)
 ./scripts/setup.sh
 
-# 2) subir a stack (opcional para desenvolvimento)
+# 2) start the stack (optional for development)
 docker compose up -d --build
 ```
 
-### Testes
+### Tests
 
-Sem instalar nada no host (recomendado):
+With no host dependencies (recommended):
 
 ```bash
 docker run --rm -v "$PWD":/app -w /app python:3.12-slim-bookworm \
   sh -c "pip install -q pyyaml 'httpx[socks]' pytest cryptography fastapi pydantic && PYTHONPATH=src python -m pytest -q"
 ```
 
-Ou em um virtualenv local (instala todas as dependências, inclusive `fastmcp` para testar governança MCP):
+Or in a local virtualenv (installs all dependencies, including `fastmcp` for MCP governance tests):
 
 ```bash
 python3 -m venv .venv && . .venv/bin/activate
@@ -44,65 +44,66 @@ pip install -e ".[dev]"
 python -m pytest -q
 ```
 
-### Validações usadas no CI
+### Validations used in CI
 
 ```bash
-# sintaxe do JS embutido no template web
-node -e "const fs=require('fs');const h=fs.readFileSync('src/egress/web/templates/index.html','utf8');const m=h.match(/<script>([\s\S]*)<\/script>/);fs.writeFileSync('/tmp/egress_web_check.js',m[1]);" \
-  && node --check /tmp/egress_web_check.js && rm -f /tmp/egress_web_check.js
+# embedded dashboard JS syntax (English and Portuguese templates)
+for f in index.html index.pt.html; do
+  node -e "const fs=require('fs');const h=fs.readFileSync('src/egress/web/templates/$f','utf8');const m=h.match(/<script>([\s\S]*)<\/script>/);fs.writeFileSync('/tmp/egress_web_check.js',m[1]);" \
+    && node --check /tmp/egress_web_check.js
+done
+rm -f /tmp/egress_web_check.js
 
-# sintaxe do script de setup
+# setup script syntax
 bash -n scripts/setup.sh
 
-# compose (todos os perfis)
+# Compose (all profiles)
 BROKER_TOKEN=x WEB_TOKEN=y docker compose -f docker-compose.yml -f docker-compose.artex.yml \
   --profile vpn --profile mcp-http --profile gw-extra --profile ha config -q
 ```
 
-O workflow em `.github/workflows/ci.yml` roda esses passos (e o build da imagem `app`) em cada push/PR.
+The workflow in `.github/workflows/ci.yml` runs these checks (and the `app` image build) on every push/PR.
 
-## Diretrizes de código
+## Code guidelines
 
-- **Python**: mantenha o estilo existente (Python 3.11+, type hints, `from __future__ import annotations`,
-  módulos pequenos e testáveis, sem dependências novas na web/template). Toda regra de política, escopo,
-  segurança ou auditoria deve ter teste em `tests/`.
-- **Dashboard**: `src/egress/web/templates/index.html` é um único arquivo sem build, sem CDN e sem
-  framework; JS vanilla + SVG. Preserve o tema Graphite Pro (laranja só em logo/CTA/KPI/aba ativa quando
-  aplicável) e teste a sintaxe com `node --check`. Evite HTML sem escape (`esc()`).
-- **Configuração/segredos**: novas variáveis de ambiente devem entrar em `.env.example`, no
-  `docker-compose.yml` e na documentação (`README.md` / `docs/`). Nunca commite valores reais.
-- **MCP**: novas ferramentas devem ser registradas em `src/egress/integrations.py` (`MCP_TOOLS`), passar
-  por `_governance(...)`, atualizar `tests/test_integrations.py` e a documentação. Recursos/prompts
-  devem ser read-only.
-- **Relatórios/assinaturas**: preserve compatibilidade com HMAC-SHA256 e schema `egress-report/v1`;
-  mudanças de assinatura/bundle exigem testes de verificação e alteração com `tamper`.
-- **Fail-closed**: nunca adicione fallback para conexão direta, bypass de allowlist ou execução fora das
-  regras de escopo/rate limit. Erros de escopo/política devem continuar negando por padrão.
-- **Idioma**: o código e a documentação usam português (pt-BR) com identificadores técnicos em inglês;
-  mensagens de erro devem ser claras para operadores.
+- **Python:** keep the existing style (Python 3.11+, type hints, `from __future__ import annotations`, small testable
+  modules, no new dashboard dependencies). Every policy, scope, security or audit rule must have a test in `tests/`.
+- **Dashboard:** `src/egress/web/templates/index.html` (English, default) and `index.pt.html` (Portuguese) are single files
+  with no build step, no CDN and no framework; vanilla JS + SVG. Preserve the Graphite Pro theme (orange only on
+  logo/primary CTA/first KPI/active nav when applicable) and check JS syntax with `node --check`. Always escape HTML
+  (`esc()`). **When changing UI text, update both templates** — English first, Portuguese second.
+- **Configuration/secrets:** new environment variables must be added to `.env.example`, `docker-compose.yml` and the
+  documentation (`README.md`/`README.pt-BR.md` and `docs/`). Never commit real values.
+- **MCP:** new tools must be registered in `src/egress/integrations.py` (`MCP_TOOLS`), pass through `_governance(...)`,
+  update `tests/test_integrations.py` and the documentation (English first, Portuguese after). Resources/prompts must be
+  read-only.
+- **Reports/signatures:** keep compatibility with HMAC-SHA256 and the `egress-report/v1` schema; changes to signing/bundle
+  require verification tests and tamper checks. Reports default to English and support `lang=pt` for Portuguese.
+- **Fail-closed:** never add a fallback to a direct connection, an allowlist bypass or execution outside scope/rate limit
+  rules. Scope/policy errors must continue to deny by default.
+- **Language:** user-facing product text is **English first, Portuguese second**; internal identifiers remain in English.
+  Error messages should be clear for operators.
 
-## Fluxo de contribuição
+## Contribution workflow
 
-1. Abra uma issue (ou discuta em uma existente) descrevendo o problema/caso de uso antes de mudanças
-   grandes (novas integrações, mudança de schema, novos planos de rede).
-2. Faça um fork e crie uma branch descritiva (`feat/...`, `fix/...`, `docs/...`).
-3. Adicione/atualize testes e docs; rode `pytest`, checagem de JS e `compose config`.
-4. Abra o PR explicando o que mudou, como testou e riscos/limitações. Prefira PRs pequenos e focados.
-5. Se aplicável, assine seus commits (`git commit -s`) indicando que o DCO é respeitado.
+1. Open an issue (or discuss on an existing one) describing the problem/use case before large changes (new integrations,
+   schema changes, new network planes).
+2. Fork the repository and create a descriptive branch (`feat/...`, `fix/...`, `docs/...`).
+3. Add/update tests and docs; run `pytest`, JS syntax check and `compose config`.
+4. Open the PR explaining what changed, how you tested it and risks/limitations. Prefer small, focused PRs.
+5. If applicable, sign off your commits (`git commit -s`) indicating DCO compliance.
 
-Ao enviar uma contribuição você concorda com a seção 5 da [`LICENSE`](LICENSE): sua contribuição é
-licenciada ao titular sob os mesmos termos do projeto e o titular pode distribuí-la também sob licenças
-comerciais (ver [`COMMERCIAL.md`](COMMERCIAL.md)). Você declara que criou a contribuição ou tem direito
-de licenciá-la.
+By submitting a contribution you agree to Section 5 of the [`LICENSE`](LICENSE): your contribution is licensed to the
+Copyright Holder under the same project terms and the Copyright Holder may also distribute it under commercial licenses
+(see [`COMMERCIAL.md`](COMMERCIAL.md)). You represent that you created the contribution or have the right to license it.
 
-## Conduta
+## Code of conduct
 
-Seja respeitoso e técnico nas discussões. Assédio, discriminação, divulgação de dados de clientes/terceiros
-e pedidos de uso não autorizado não são tolerados. O mantenedor pode remover conteúdo ou bloquear contas
-que violem estas regras ou a licença.
+Be respectful and technical in discussions. Harassment, discrimination, disclosure of client/third-party data and requests
+for unauthorized use are not tolerated. The maintainer may remove content or block accounts that violate these rules or the
+license.
 
-## Dúvidas sobre licença
+## License questions
 
-Uso não comercial é livre sob a [`LICENSE`](LICENSE). Uso comercial, dúvidas de enquadramento e pedidos de
-licença comercial: veja [`COMMERCIAL.md`](COMMERCIAL.md) — somente o titular (TrueHacking) pode conceder
-licenças comerciais.
+Non-commercial use is free under the [`LICENSE`](LICENSE). Commercial use, licensing questions and commercial license
+requests: see [`COMMERCIAL.md`](COMMERCIAL.md) — only the Copyright Holder (TrueHacking) can grant commercial licenses.

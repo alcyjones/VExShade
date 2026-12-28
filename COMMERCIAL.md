@@ -1,56 +1,55 @@
-# Licenciamento comercial — VExShade
+# Commercial licensing — VExShade
 
-O VExShade é distribuído sob a **VExShade Non-Commercial License 1.0** (veja [`LICENSE`](LICENSE)).
-Qualquer pessoa pode usar, estudar, modificar e compartilhar o projeto para **fins não comerciais**,
-gratuitamente. **Uso comercial é reservado exclusivamente ao titular dos direitos (TrueHacking).**
+🌐 **Language:** **English** · [Português](COMMERCIAL.pt-BR.md)
 
-> Resumo em uma linha: **uso pessoal, acadêmico, pesquisa e avaliação = livre; uso comercial = somente
-> com licença comercial emitida pelo titular.**
+VExShade is distributed under the **VExShade Non-Commercial License 1.0** (see [`LICENSE`](LICENSE)). Anyone may use,
+study, modify and share the project for **non-commercial purposes** free of charge. **Commercial use is reserved
+exclusively to the Copyright Holder (TrueHacking).**
 
-## O que é permitido sem licença comercial
+> One-line summary: **personal, academic, research and evaluation use = free; commercial use = only with a commercial
+> license issued by the Copyright Holder.**
 
-- Uso pessoal, estudos, laboratório próprio, CTFs e projetos sem fins lucrativos.
-- Pesquisa acadêmica e uso em instituições de ensino sem finalidade comercial.
-- Avaliação do projeto, testes locais e contribuições para o repositório.
-- Compartilhar cópias e versões modificadas para fins não comerciais, mantendo a licença e os avisos
-  de copyright.
+## What is allowed without a commercial license
 
-## O que exige licença comercial
+- Personal use, study, home lab, CTFs and non-profit projects.
+- Academic research and educational use by non-profit/educational institutions without commercial purpose.
+- Evaluating the project, local testing and contributing to the repository.
+- Sharing copies and modified versions for non-commercial purposes, keeping the license and copyright notices.
 
-- Usar o VExShade em **engajamentos de pentest pagos**, consultorias, freelas, treinamentos pagos ou
-  qualquer prestação de serviço a clientes.
-- Uso interno por empresas com finalidade de negócio (mesmo sem cobrança direta pelo software).
-- Oferecer o VExShade (ou derivados) como **SaaS, serviço gerenciado, produto hospedado, appliance ou
-  parte de um produto comercial**.
-- Revender, sublicenciar, alugar ou monetizar o software ou trabalhos derivados.
-- Remover ou contornar a licença, os avisos de copyright ou o controle de licenciamento comercial.
+## What requires a commercial license
 
-Em caso de dúvida sobre enquadramento, considere que precisa de licença comercial até que o titular
-confirme o contrário por escrito.
+- Using VExShade in **paid penetration testing engagements**, consulting, freelance work, paid training or any client
+  service delivery.
+- Internal use by companies for business purposes (even without charging directly for the software).
+- Offering VExShade (or derivatives) as **SaaS, managed service, hosted product, appliance or part of a commercial
+  product**.
+- Reselling, sublicensing, renting or otherwise monetizing the software or derivative works.
+- Removing or circumventing the license, copyright notices or commercial licensing controls.
 
-## Como obter uma licença comercial
+If you are unsure whether your use is commercial, assume you need a commercial license until the Copyright Holder confirms
+otherwise in writing.
 
-Somente o titular (TrueHacking) pode conceder licenças comerciais. Solicitações devem ser feitas pelos
-canais oficiais do repositório no GitHub (por exemplo, abrindo uma issue com o rótulo `licensing` ou
-entrando em contato diretamente pelo perfil/Organização do titular).
+## How to obtain a commercial license
 
-Uma licença comercial é um documento separado, por escrito, emitido pelo titular, com escopo, prazo,
-eventuais limites de uso e condições comerciais próprios. Nenhuma mensagem, issue ou resposta em
-contrário constitui licença comercial.
+Only the Copyright Holder (TrueHacking) can grant commercial licenses. Requests must be made through the official channels
+of the GitHub repository (for example, opening an issue labeled `licensing` or contacting the maintainer directly through
+the owner's GitHub profile/organization).
 
-## Contribuições
+A commercial license is a separate written document issued by the Copyright Holder, with its own scope, term, usage limits
+and commercial terms. No message, issue or reply to the contrary constitutes a commercial license.
 
-Ao enviar uma contribuição (PR, patch, sugestão de código), você concorda com os termos da seção 5 da
-[`LICENSE`](LICENSE): sua contribuição é licenciada ao titular sob os mesmos termos e o titular pode
-oferecê-la também sob licenças comerciais. Isso mantém o projeto viável e permite que melhorias da
-comunidade também sejam aproveitadas nas versões comerciais.
+## Contributions
 
-## Terceiros
+By submitting a contribution (PR, patch, code suggestion), you agree to Section 5 of the [`LICENSE`](LICENSE): your
+contribution is licensed to the Copyright Holder under the same terms, and the Copyright Holder may also offer it under
+commercial licenses. This keeps the project sustainable and lets community improvements also be used in commercial versions.
 
-Tor, WireGuard, OpenVPN, pacotes Debian/Alpine, bibliotecas Python e demais componentes de terceiros
-permanecem sob suas próprias licenças. Esta política cobre apenas o código e os materiais originais do
-VExShade (pacote `egress`, templates, documentação e identidade visual criados pelo titular).
+## Third-party components
+
+Tor, WireGuard, OpenVPN, Debian/Alpine packages, Python libraries and other third-party components remain under their own
+licenses. This policy covers only original VExShade code and materials (the `egress` package, templates, documentation and
+visual identity created by the Copyright Holder).
 
 ---
 
-*Este documento é um resumo informativo; em caso de conflito, prevalece o texto da [`LICENSE`](LICENSE).*
+*This document is an informative summary; in case of conflict, the text of the [`LICENSE`](LICENSE) prevails.*

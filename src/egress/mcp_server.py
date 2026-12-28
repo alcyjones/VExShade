@@ -18,13 +18,18 @@ from fastmcp.server.auth import AccessToken, TokenVerifier
 from .admin_pool import BrokerPool, parse_admin_endpoints
 
 INSTRUCTIONS = (
-
-        "VExShade (egress) — saída multi-IP e OPSEC para pentests AUTORIZADOS. Crie sessões (plane='proxy' para TCP via Tor; "
-        "plane='l3' para todos os protocolos via VPN-sobre-Tor). Toda conexão passa por política de "
-        "escopo (allowlist pública, default deny), rate limit e auditoria encadeada por hash (seq/prev_hash/hash) "
-        "com o exit IP observado (exit_ip/exit_is_tor) nos eventos de tráfego. Alvos fora do escopo são negados. "
-        "Use run_tool apenas em sessões l3 e http_request apenas em sessões proxy. verify_audit confere a cadeia."
-    
+    "VExShade (egress) — multi-exit IP egress and OPSEC for AUTHORIZED pentests. Create sessions "
+    "(plane='proxy' for TCP via Tor; plane='l3' for all protocols via VPN-over-Tor). Every connection goes "
+    "through scope policy (public allowlist, default deny), rate limit and hash-chained audit "
+    "(seq/prev_hash/hash) with the observed exit IP (exit_ip/exit_is_tor) on traffic events. Targets outside "
+    "scope are denied. Use run_tool only on l3 sessions and http_request only on proxy sessions. "
+    "verify_audit checks the audit chain integrity.\n\n"
+    "PT: VExShade (egress) — saída multi-IP e OPSEC para pentests AUTORIZADOS. Crie sessões (plane='proxy' "
+    "para TCP via Tor; plane='l3' para todos os protocolos via VPN-sobre-Tor). Toda conexão passa por política "
+    "de escopo (allowlist pública, default deny), rate limit e auditoria encadeada por hash "
+    "(seq/prev_hash/hash) com o exit IP observado (exit_ip/exit_is_tor) nos eventos de tráfego. Alvos fora do "
+    "escopo são negados. Use run_tool apenas em sessões l3 e http_request apenas em sessões proxy. "
+    "verify_audit confere a cadeia."
 )
 
 
@@ -147,7 +152,8 @@ async def _governance(tool: str, *, session_id: str | None = None, summary: dict
     allowed = list(claims.get("allowed_tools") or [])
     if "*" not in allowed and tool not in allowed:
         raise RuntimeError(
-            f"ferramenta '{tool}' não permitida para o agente '{claims.get('agent_name') or claims.get('agent_id')}' "
+            f"tool '{tool}' is not allowed for agent '{claims.get('agent_name') or claims.get('agent_id')}' "
+            f"(allowlist: {', '.join(allowed) or 'none'}) / ferramenta não permitida para o agente "
             f"(allowlist: {', '.join(allowed) or 'nenhuma'})"
         )
     approval_tools = list(claims.get("approval_tools") or [])
@@ -178,11 +184,13 @@ async def _governance(tool: str, *, session_id: str | None = None, summary: dict
             return
         if status in ("denied", "expired"):
             raise RuntimeError(
-                f"ação '{tool}' {status} na fila de aprovação (id {approval_id}, decidido por {item.get('decided_by')})"
+                f"action '{tool}' {status} in the approval queue (id {approval_id}, decided by {item.get('decided_by')})"
+                f" / ação {status} na fila de aprovação (id {approval_id}, decidido por {item.get('decided_by')})"
             )
     raise RuntimeError(
-        f"tempo esgotado aguardando aprovação humana para '{tool}' (id {approval_id}); "
-        "aprove no dashboard (aba Integrações) ou via API"
+        f"timed out waiting for human approval for '{tool}' (id {approval_id}); "
+        "approve it in the dashboard (Integrations tab) or via API / tempo esgotado aguardando aprovação "
+        "humana; aprove no dashboard (aba Integrações) ou via API"
     )
 
 
@@ -263,22 +271,28 @@ async def session_create(
     upstream: str | None = None,
     exit_pref: dict[str, Any] | None = None,
 ) -> dict:
-    """Cria uma sessão de egress e retorna {id, plane, gateway, upstream, exit_pref, ...}.
+    """Create an egress session and return {id, plane, gateway, upstream, exit_pref, ...}.
 
-    plane='proxy': sai por exit nodes Tor (somente TCP) ou, se upstream for informado, por um proxy
-      SOCKS5 estático configurado (STATIC_EGRESS_FILE). Use o id como usuário SOCKS5/HTTP
-      (senha = BROKER_TOKEN) em 127.0.0.1:1080/8080, ou http_request no MCP.
-    plane='l3': sai por um gateway VPN (TCP/UDP/ICMP/raw). gateway opcional: gw-1, gw-2.
-      Use run_tool no MCP ou `docker compose exec toolbox-N ...`.
+    plane='proxy': exits through Tor exit nodes (TCP only) or, if upstream is given, through a configured
+      static proxy (SOCKS5/HTTP; STATIC_EGRESS_FILE). Use id as SOCKS5/HTTP username
+      (password = BROKER_TOKEN) on 127.0.0.1:1080/8080, or http_request over MCP.
+    plane='l3': exits through a VPN gateway (TCP/UDP/ICMP/raw). gateway optional: gw-1, gw-2.
+      Use run_tool over MCP or `docker compose exec toolbox-N ...`.
 
-    exit_pref (opcional): escolha da localização da saída:
-      None / {"mode":"all"} -> qualquer saída;
-      {"mode":"countries","countries":["DE","FR"]} -> um ou mais países (ISO 3166-1 alpha-2);
-      {"mode":"region","region":"EU"} -> continente (AF/AN/AS/EU/NA/OC/SA ou nome);
-      {"mode":"city","city":"Berlin","country":"DE"} -> cidade (país opcional).
-    No Tor a preferência é verificada via GeoIP e o circuito rotaciona até casar (até
-    EXIT_PREF_MAX_ATTEMPTS; cidade é melhor esforço); no L3/estático os metadados do gateway/proxy
-    precisam ser compatíveis (senão a criação retorna erro explicando as opções disponíveis).
+    exit_pref (optional): exit location preference:
+      None / {"mode":"all"} -> any exit;
+      {"mode":"countries","countries":["DE","FR"]} -> one or more countries (ISO 3166-1 alpha-2);
+      {"mode":"region","region":"EU"} -> continent (AF/AN/AS/EU/NA/OC/SA or name);
+      {"mode":"city","city":"Berlin","country":"DE"} -> city (country optional).
+    On Tor the preference is verified via GeoIP and the circuit rotates until it matches (up to
+    EXIT_PREF_MAX_ATTEMPTS; city is best-effort); on L3/static the gateway/proxy metadata must match
+    (otherwise creation returns an error listing available options).
+
+    PT: Cria uma sessão de egress e retorna {id, plane, gateway, upstream, exit_pref, ...}.
+    plane='proxy' sai por exit nodes Tor (somente TCP) ou por proxy estático SOCKS5/HTTP configurado
+    (STATIC_EGRESS_FILE); use o id como usuário e BROKER_TOKEN como senha. plane='l3' sai por gateway
+    VPN (todos os protocolos; use run_tool). exit_pref escolhe localização (all/countries/region/city);
+    no Tor é verificado via GeoIP com rotação até casar; no L3/estático os metadados precisam ser compatíveis.
     """
     await _governance("session_create", summary={"plane": plane, "label": label, "gateway": gateway, "upstream": upstream, "exit_pref": exit_pref})
     return await _call(
@@ -297,17 +311,24 @@ async def session_create(
 
 @mcp.tool
 async def session_list() -> dict:
-    """Lista sessões ativas (id, plano, gateway, geração de isolamento, último exit)."""
+    """List active sessions (id, plane, gateway, isolation generation, last exit).
+
+    PT: Lista sessões ativas (id, plano, gateway, geração de isolamento, último exit).
+    """
     await _governance("session_list")
     return await _call("GET", "/api/sessions", timeout=30.0)
 
 
 @mcp.tool
 async def session_rotate(session_id: str) -> dict:
-    """Rotaciona a saída da sessão.
+    """Rotate the session exit.
 
-    proxy: novo circuito/exit Tor (nova geração de isolamento SOCKS).
-    l3: alterna para o próximo gateway do pool (exige gw-1 e gw-2 configurados).
+    proxy: new Tor circuit/exit (new SOCKS isolation generation) or next compatible static proxy.
+    l3: switches to the next compatible gateway in the pool (requires two configured gateways).
+
+    PT: Rotaciona a saída da sessão. proxy: novo circuito/exit Tor (nova geração de isolamento SOCKS)
+    ou próximo proxy estático compatível. l3: alterna para o próximo gateway compatível do pool
+    (exige pelo menos dois gateways configurados).
     """
     await _governance("session_rotate", session_id=session_id, summary={"session_id": session_id})
     return await _call("POST", f"/api/sessions/{session_id}/rotate", timeout=30.0)
@@ -315,14 +336,20 @@ async def session_rotate(session_id: str) -> dict:
 
 @mcp.tool
 async def session_close(session_id: str) -> dict:
-    """Encerra uma sessão."""
+    """Close a session.
+
+    PT: Encerra uma sessão.
+    """
     await _governance("session_close", session_id=session_id, summary={"session_id": session_id})
     return await _call("DELETE", f"/api/sessions/{session_id}", timeout=30.0)
 
 
 @mcp.tool
 async def check_egress(session_id: str) -> dict:
-    """Verifica o IP de saída real da sessão via endpoint de checagem (retorna ip, is_tor, ok)."""
+    """Check the session's real exit IP via the check endpoint (returns ip, is_tor, ok).
+
+    PT: Verifica o IP de saída real da sessão via endpoint de checagem (retorna ip, is_tor, ok).
+    """
     await _governance("check_egress", session_id=session_id, summary={"session_id": session_id})
     return await _call("POST", f"/api/sessions/{session_id}/check", timeout=70.0)
 
@@ -336,9 +363,13 @@ async def http_request(
     body: str | None = None,
     timeout: float = 30.0,
 ) -> dict:
-    """Faz uma requisição HTTP(S) através de uma sessão proxy (plano Tor, TCP).
+    """Make an HTTP(S) request through a proxy session (Tor/TCP or static proxy).
 
-    Checa escopo, rate limit e audita. Retorna status, headers, body (até 256 KiB) e elapsed_ms.
+    Checks scope, rate limit and audits. Returns status, headers, body (up to 256 KiB) and elapsed_ms.
+    For l3 sessions (UDP/ICMP/raw/nmap), use run_tool.
+
+    PT: Faz uma requisição HTTP(S) através de uma sessão proxy (Tor/TCP ou proxy estático).
+    Checa escopo, rate limit e audita; retorna status, headers, body (até 256 KiB) e elapsed_ms.
     Para sessões l3 (UDP/ICMP/raw/nmap), use run_tool.
     """
     await _governance(
@@ -356,11 +387,16 @@ async def http_request(
 
 @mcp.tool
 async def run_tool(session_id: str, argv: list[str], timeout: float = 120.0) -> dict:
-    """Executa uma ferramenta no netns do gateway L3 da sessão (todos os protocolos).
+    """Run a tool inside the session's L3 gateway netns (all protocols).
 
-    argv é executado sem shell dentro do toolbox da sessão (binários allowlist: nmap, curl, ping,
-    dig, nc, openssl, whois, traceroute, jq, ...). Todos os alvos detectados em argv precisam
-    estar no escopo; caso contrário a execução é negada. Ex.: ["nmap","-sS","-Pn","-p","443","exemplo.com"].
+    argv is executed without a shell inside the session toolbox (allowlisted binaries: nmap, curl, ping,
+    dig, nc, openssl, whois, traceroute, jq, ...). Every target detected in argv must be in scope;
+    otherwise execution is denied. E.g. ["nmap","-sS","-Pn","-p","443","example.com"].
+    Returns exit_code, stdout, stderr, timed_out, duration_ms.
+
+    PT: Executa uma ferramenta no netns do gateway L3 da sessão (todos os protocolos). argv roda sem shell
+    no toolbox (binários allowlist: nmap, curl, ping, dig, nc, openssl, whois, traceroute, jq, ...).
+    Todos os alvos detectados em argv precisam estar no escopo; senão a execução é negada.
     Retorna exit_code, stdout, stderr, timed_out, duration_ms.
     """
     await _governance("run_tool", session_id=session_id, summary={"session_id": session_id, "argv": list(argv)[:30], "timeout": timeout})
@@ -374,18 +410,24 @@ async def run_tool(session_id: str, argv: list[str], timeout: float = 120.0) -> 
 
 @mcp.tool
 async def get_policy() -> dict:
-    """Mostra o escopo atual (allowlist de domínios/CIDRs públicos, rate limit). Somente leitura."""
+    """Show the current scope (public domains/CIDRs allowlist, rate limit). Read-only.
+
+    PT: Mostra o escopo atual (allowlist de domínios/CIDRs públicos, rate limit). Somente leitura.
+    """
     await _governance("get_policy")
     return await _call("GET", "/api/policy", timeout=30.0)
 
 
 @mcp.tool
 async def get_audit(limit: int = 30, event: str | None = None, session: str | None = None) -> dict:
-    """Retorna entradas recentes do log de auditoria (mais novas primeiro).
+    """Return recent audit log entries (newest first).
 
-    Cada entrada tem cadeia de hashes (seq, prev_hash, hash) e, nos eventos que geraram tráfego,
-    o exit IP observado (exit_ip, exit_is_tor, exit_checked_at). Filtros opcionais: event
-    (ex.: "connect_allow" ou "http_request,http_error") e session (id da sessão).
+    Each entry carries the hash chain (seq, prev_hash, hash) and, on traffic events, the observed
+    exit IP (exit_ip, exit_is_tor, exit_checked_at). Optional filters: event
+    (e.g. "connect_allow" or "http_request,http_error") and session (session id).
+
+    PT: Retorna entradas recentes do log de auditoria (mais novas primeiro). Cada entrada tem a cadeia
+    (seq, prev_hash, hash) e, nos eventos de tráfego, o exit IP observado. Filtros opcionais: event e session.
     """
     await _governance("get_audit", summary={"limit": limit, "event": event, "session": session})
     limit = max(1, min(int(limit), 500))
@@ -399,8 +441,11 @@ async def get_audit(limit: int = 30, event: str | None = None, session: str | No
 
 @mcp.tool
 async def verify_audit() -> dict:
-    """Verifica a integridade da cadeia de hashes da auditoria (detecta alteração/remoção de linhas).
+    """Verify the audit hash chain integrity (detects modified/removed lines).
 
+    Returns ok, entries, hashed, legacy, last_seq, last_hash, last_ts and error (if broken).
+
+    PT: Verifica a integridade da cadeia de hashes da auditoria (detecta alteração/remoção de linhas).
     Retorna ok, entries, hashed, legacy, last_seq, last_hash, last_ts e error (se quebrada).
     """
     await _governance("verify_audit")
@@ -409,11 +454,16 @@ async def verify_audit() -> dict:
 
 @mcp.tool
 async def get_report(window: str = "24h") -> dict:
-    """Gera o relatório de engajamento assinado (HMAC-SHA256) da janela (1h, 6h, 24h ou 7d).
+    """Generate the signed engagement report (HMAC-SHA256 + Ed25519) for the window (1h, 6h, 24h or 7d).
 
-    Inclui escopo, estatísticas, exits usados, auto-rotação/burnlist, sessões ativas, eventos de
-    bloqueio recentes, cabeçalho da cadeia de auditoria e assinatura (payload_sha256/signature).
-    A versão PDF/HTML/bundle fica na página web (aba Relatório) ou em GET /api/report*.
+    Includes scope, statistics, exits used, auto-rotation/burnlist, active sessions, recent block
+    events, audit chain head and signature (payload_sha256/signature). PDF/HTML/bundle versions are
+    available on the web page (Report tab) or GET /api/report* (add lang=pt for Portuguese; default EN).
+
+    PT: Gera o relatório de engajamento assinado (HMAC-SHA256 + Ed25519) da janela (1h, 6h, 24h ou 7d).
+    Inclui escopo, estatísticas, exits usados, auto-rotação/burnlist, sessões ativas, eventos de bloqueio
+    recentes, cabeçalho da cadeia de auditoria e assinatura. PDF/HTML/bundle na aba Relatório ou
+    GET /api/report* (lang=pt para português; padrão em inglês).
     """
     await _governance("get_report", summary={"window": window})
     return await _call("GET", "/api/report", params={"window": window}, timeout=60.0)
@@ -421,7 +471,10 @@ async def get_report(window: str = "24h") -> dict:
 
 @mcp.tool
 async def get_history(days: int = 30) -> dict:
-    """Série diária (UTC) de eventos a partir dos rollups horários no histórico SQLite (1..365 dias)."""
+    """Daily (UTC) event series from hourly rollups in SQLite history (1..365 days).
+
+    PT: Série diária (UTC) de eventos a partir dos rollups horários no histórico SQLite (1..365 dias).
+    """
     await _governance("get_history", summary={"days": days})
     days = max(1, min(int(days), 365))
     return await _call("GET", "/api/history/events", params={"days": days}, timeout=30.0)
@@ -429,7 +482,10 @@ async def get_history(days: int = 30) -> dict:
 
 @mcp.tool
 async def get_status() -> dict:
-    """Saúde do broker, Tor, gateways L3, pool de réplicas e resumo da configuração."""
+    """Health of the broker, Tor, L3 gateways, replica pool and configuration summary.
+
+    PT: Saúde do broker, Tor, gateways L3, pool de réplicas e resumo da configuração.
+    """
     await _governance("get_status")
     health = await _call("GET", "/api/health", timeout=30.0)
     config = await _call("GET", "/api/config", timeout=30.0)
@@ -438,21 +494,30 @@ async def get_status() -> dict:
 
 @mcp.tool
 async def get_stats(window: str = "24h") -> dict:
-    """Estatísticas agregadas da janela (1h, 6h, 24h ou 7d): conexões, HTTP, bloqueios, por cliente/ator. Somente leitura."""
+    """Aggregated window statistics (1h, 6h, 24h or 7d): connections, HTTP, blocks, by client/actor. Read-only.
+
+    PT: Estatísticas agregadas da janela (1h, 6h, 24h ou 7d): conexões, HTTP, bloqueios, por cliente/ator. Somente leitura.
+    """
     await _governance("get_stats", summary={"window": window})
     return await _call("GET", "/api/stats", params={"window": window}, timeout=30.0)
 
 
 @mcp.tool
 async def get_integrations_status() -> dict:
-    """Diagnóstico das integrações: saúde do broker/planos, probes MCP HTTP, clientes 24h e governança."""
+    """Integration diagnostics: broker/planes health, MCP HTTP probes, 24h clients and governance.
+
+    PT: Diagnóstico das integrações: saúde do broker/planos, probes MCP HTTP, clientes 24h e governança.
+    """
     await _governance("get_integrations_status")
     return await _call("GET", "/api/integrations/status", timeout=60.0)
 
 
 @mcp.tool
 async def get_audit_checkpoints(limit: int = 20) -> dict:
-    """Checkpoints externos assinados (HMAC + Ed25519) do cabeçalho da cadeia de auditoria."""
+    """Signed external checkpoints (HMAC + Ed25519) of the audit chain head.
+
+    PT: Checkpoints externos assinados (HMAC + Ed25519) do cabeçalho da cadeia de auditoria.
+    """
     await _governance("get_audit_checkpoints", summary={"limit": limit})
     limit = max(1, min(int(limit), 100))
     return await _call("GET", "/api/audit/checkpoints", params={"limit": limit}, timeout=30.0)
@@ -460,28 +525,40 @@ async def get_audit_checkpoints(limit: int = 20) -> dict:
 
 @mcp.tool
 async def list_egress_options() -> dict:
-    """Catálogo de países/continentes e preferências de saída aceitas em exit_pref (sem rede)."""
+    """Catalog of countries/continents and exit preferences accepted in exit_pref (offline).
+
+    PT: Catálogo de países/continentes e preferências de saída aceitas em exit_pref (sem rede).
+    """
     await _governance("list_egress_options")
     return await _call("GET", "/api/geo/options", timeout=30.0)
 
 
 @mcp.resource("egress://scope")
 async def resource_scope() -> str:
-    """Escopo autorizado atual (allowlist e rate limit) em JSON."""
+    """Current authorized scope (allowlist and rate limit) as JSON.
+
+    PT: Escopo autorizado atual (allowlist e rate limit) em JSON.
+    """
     data = await _call("GET", "/api/policy", timeout=30.0)
     return json.dumps({"parsed": data.get("parsed"), "error": data.get("error")}, ensure_ascii=False)
 
 
 @mcp.resource("egress://status")
 async def resource_status() -> str:
-    """Saúde do broker, Tor e gateways L3 em JSON."""
+    """Health of the broker, Tor and L3 gateways as JSON.
+
+    PT: Saúde do broker, Tor e gateways L3 em JSON.
+    """
     data = await _call("GET", "/api/health", timeout=30.0)
     return json.dumps(data, ensure_ascii=False)
 
 
 @mcp.prompt
 def playbook_sessao_autorizada(plano: str = "proxy", alvo: str = "example.com") -> str:
-    """Playbook para abrir uma sessão autorizada, validar o escopo e registrar evidências."""
+    """Playbook to create an authorized session, validate scope and record evidence.
+
+    PT: Playbook para abrir uma sessão autorizada, validar o escopo e registrar evidências.
+    """
     return (
         f"Você vai testar {alvo} usando o VExShade (plano={plano}).\n"
         "1. Chame get_policy e confirme que o alvo está na allowlist e que o engajamento está ativo.\n"

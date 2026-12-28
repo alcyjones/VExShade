@@ -1,88 +1,87 @@
-# Política de segurança — VExShade
+# Security policy — VExShade
 
-Obrigado por ajudar a manter o VExShade seguro. Este documento explica como reportar vulnerabilidades,
-quais versões recebem correções e quais limites de segurança você deve conhecer ao operar a ferramenta.
+🌐 **Language:** **English** · [Português](SECURITY.pt-BR.md)
 
-## Versões suportadas
+Thank you for helping keep VExShade safe. This document explains how to report vulnerabilities, which versions receive
+fixes and which security boundaries you must know when operating the tool.
 
-| Versão | Suporte de segurança |
+## Supported versions
+
+| Version | Security support |
 |---|---|
-| `0.1.x` (atual) | Sim |
+| `0.1.x` (current) | Yes |
 
-## Como reportar uma vulnerabilidade
+## How to report a vulnerability
 
-**Não abra uma issue pública para vulnerabilidades.** Use o canal privado do GitHub:
+**Do not open a public issue for vulnerabilities.** Use the repository's private GitHub channel:
 
-1. No repositório, abra **Security → Report a vulnerability** (GitHub Security Advisories / private
-   vulnerability reporting). Se esse recurso não estiver habilitado, contate o mantenedor pelos canais
-   oficiais do perfil/Organização no GitHub.
-2. Inclua, se possível:
-   - versão/commit do VExShade e sistema operacional/Docker;
-   - descrição do impacto e cenário de exploração (passo a passo);
-   - prova de conceito mínima e/ou logs **redigidos**;
-   - sugestão de correção, se tiver.
+1. Open **Security → Report a vulnerability** (GitHub Security Advisories / private vulnerability reporting). If this
+   feature is not enabled, contact the maintainer through the owner's GitHub profile/organization.
+2. Include, when possible:
+   - VExShade version/commit and OS/Docker details;
+   - impact and exploitation scenario (step by step);
+   - minimal proof of concept and/or **redacted** logs;
+   - suggested fix, if you have one.
 
-**Nunca envie em issue, PR, print ou relatório público:** `.env`, tokens (`BROKER_TOKEN`, `WEB_TOKEN`,
-`MCP_AUTH_TOKEN`, `REPORT_SIGNING_KEY`), perfis VPN (`.wg.conf`, `.ovpn`, `.auth`), credenciais de
-proxies, `policy/scope.yaml` de clientes reais, `audit.jsonl`, `engagements.json` ou qualquer dado de
-engajamento. Para reproduzir, use domínios/faixas de exemplo (`example.com`, `93.184.216.0/24`).
+**Never send in issues, PRs, screenshots or public reports:** `.env`, tokens (`BROKER_TOKEN`, `WEB_TOKEN`,
+`MCP_AUTH_TOKEN`, `REPORT_SIGNING_KEY`), VPN profiles (`.wg.conf`, `.ovpn`, `.auth`), proxy credentials, real client
+`policy/scope.yaml`, `audit.jsonl`, `engagements.json` or any engagement data. For reproduction use example domains/ranges
+(`example.com`, `93.184.216.0/24`).
 
-Buscamos confirmar o recebimento em até 3 dias úteis e combinar prazo de correção conforme a gravidade.
-Pedimos um prazo razoável antes de qualquer divulgação pública (coordinated disclosure). Não realizamos
-testes contra infraestrutura de terceiros; pesquisas devem usar sua própria instância local.
+We aim to acknowledge receipt within 3 business days and agree on a fix timeline according to severity. We ask for a
+reasonable period before any public disclosure (coordinated disclosure). We do not test third-party infrastructure;
+research must use your own local instance.
 
-## Escopo desta política
+## Scope of this policy
 
-Em escopo: o código deste repositório (`src/egress`, `images`, `scripts`, `docker-compose*.yml`,
-templates web e MCP) e sua configuração padrão.
+In scope: the code in this repository (`src/egress`, `images`, `scripts`, `docker-compose*.yml`, web templates and MCP)
+and its default configuration.
 
-Fora de escopo: vulnerabilidades em Tor, WireGuard, OpenVPN, Redis, provedores de VPN/proxy, ARTEX ou
-outras dependências de terceiros (reporte diretamente aos projetos responsáveis); ataques a alvos
-reais sem autorização; engenharia social; negação de serviço volumétrica.
+Out of scope: vulnerabilities in Tor, WireGuard, OpenVPN, Redis, VPN/proxy providers, ARTEX or other third-party
+dependencies (report them directly to the responsible projects); attacks on real targets without authorization; social
+engineering; volumetric denial of service.
 
-## Modelo de segurança e limitações conhecidas
+## Security model and known limitations
 
-O VExShade foi desenhado para **pentests autorizados**, com foco em fail-closed e rastreabilidade.
-Algumas características importantes (e limitações conhecidas):
+VExShade is designed for **authorized pentests**, focused on fail-closed behavior and traceability. Important characteristics
+(and known limitations):
 
-- **Portas locais**: todos os serviços (web `8088`, SOCKS5 `1080`, HTTP `8080`, MCP HTTP `8765`,
-  métricas `9109`) são publicados apenas em `127.0.0.1`. Não exponha essas portas diretamente à
-  internet; para acesso remoto use VPN/reverse proxy com autenticação forte/TLS.
-- **Tokens estáticos e RBAC**: a web usa tokens por papel (admin/operator/viewer) definidos no `.env`,
-  sem OIDC/SSO/MFA nativo. Use tokens longos e aleatórios (o `scripts/setup.sh` gera), rotacione em
-  caso de vazamento e restrinja quem acessa a máquina/volume Docker.
-- **Socket admin do broker**: o broker confia nos headers `X-Egress-Actor`/`X-Egress-Client` enviados
-  pela web/MCP via socket Unix (volume `egress_run`). Quem acessa o socket admin ou o volume tem poder
-  de admin. Proteja o host, o daemon Docker e o volume.
-- **Segredos em repouso**: `.env`, `configs/vpn/active/*`, `configs/static_egress/proxies.yaml`,
-  `policy/engagements.json`, `mcp_agents.json` e relatórios ficam em arquivos com permissão `600` e fora
-  do git, mas **não são criptografados em repouso**. Use disco criptografado e controle de acesso ao
-  host; um Vault/KMS pode ser integrado no futuro.
-- **MCP HTTP**: quando `MCP_AUTH_TOKEN` está definido, o endpoint exige Bearer; tokens de agentes têm
-  allowlist e aprovação humana opcional. Sem token (stdio local) o MCP não tem autenticação — é uma
-  interface local confiável. Nunca publique a porta `8765`.
-- **Assinatura de relatórios**: relatórios/bundles usam HMAC-SHA256 (chave simétrica) + Ed25519 (chave
-  pública em `/api/config`). Para verificação assimétrica com confiança fora de banda, fixe e distribua a
-  chave pública Ed25519 separadamente; HMAC continua compatível. Checkpoints externos (`AUDIT_CHECKPOINT_URL`)
-  são recomendados para detectar truncamento do fim do `audit.jsonl`.
-- **Contêineres**: broker/web/MCP rodam com usuário não-root (`egress`, uid 10001), `read_only`,
-  `cap_drop: [ALL]` e `no-new-privileges`; gateways L3 precisam de `NET_ADMIN`/`/dev/net/tun` e o
-  toolbox de `NET_RAW`/`DAC_OVERRIDE` (exigências do netns/VPN) — trate-os como componentes sensíveis.
-- **Linux e bind mounts**: o broker precisa escrever em `policy/`, `configs/vpn/active/` e
-  `configs/static_egress/`. Use `scripts/setup.sh` para ajustar as permissões (uid/gid 10001) no Linux.
-- **Limites de anonimato**: Tor protege apenas TCP no plano proxy; WireGuard direto expõe seu IP real ao
-  provedor VPN; proxies estáticos veem seu IP real; OpenVPN sobre Tor depende do circuito Tor. O IP
-  real nunca é usado como fallback de conexão, mas nenhuma ferramenta garante anonimato absoluto.
-- **Uso legal**: você é responsável por ter autorização por escrito para cada alvo, cumprir a legislação
-  aplicável e os termos de uso dos provedores de VPN/proxy e da sua rede.
+- **Local ports:** all services (web `8088`, SOCKS5 `1080`, HTTP `8080`, MCP HTTP `8765`, metrics `9109`) are published
+  only on `127.0.0.1`. Do not expose them directly to the internet; for remote access use a VPN, SSH tunnel or reverse proxy
+  with strong authentication/TLS.
+- **Static tokens and RBAC:** the web app uses per-role tokens (admin/operator/viewer) from `.env`, with no native
+  OIDC/SSO/MFA. Use long random tokens (`scripts/setup.sh` generates them), rotate on leak and restrict who can access the
+  machine/Docker volumes.
+- **Broker admin socket:** the broker trusts the `X-Egress-Actor` / `X-Egress-Client` headers sent by web/MCP over the
+  Unix socket (`egress_run` volume). Anyone with access to the admin socket or the volume has admin power. Protect the host,
+  the Docker daemon and the volume.
+- **Secrets at rest:** `.env`, `configs/vpn/active/*`, `configs/static_egress/proxies.yaml`, `policy/engagements.json`,
+  `mcp_agents.json` and reports are stored in chmod `600` gitignored files, but are **not encrypted at rest**. Use full-disk
+  encryption and host access control; Vault/KMS integration is future work.
+- **MCP HTTP:** when `MCP_AUTH_TOKEN` is set, the endpoint requires Bearer; agent tokens have tool allowlists and optional
+  human approval. Without auth (local stdio), MCP has no authentication — treat it as a trusted local interface. Never expose
+  port `8765`.
+- **Report signing:** reports/bundles use HMAC-SHA256 (symmetric key) + Ed25519 (public key from `/api/config`). For
+  asymmetric verification with out-of-band trust, pin and distribute the Ed25519 public key separately; HMAC remains
+  compatible. External checkpoints (`AUDIT_CHECKPOINT_URL`) are recommended to detect tail truncation of `audit.jsonl`.
+- **Containers:** broker/web/MCP run as non-root (`egress`, uid 10001), `read_only`, `cap_drop: [ALL]` and
+  `no-new-privileges`; L3 gateways require `NET_ADMIN`/`/dev/net/tun` and the toolbox requires `NET_RAW`/`DAC_OVERRIDE`
+  (netns/VPN requirements) — treat them as sensitive components.
+- **Linux and bind mounts:** the broker needs write access to `policy/`, `configs/vpn/active/` and
+  `configs/static_egress/`. Use `scripts/setup.sh` to fix ownership (uid/gid 10001) on Linux.
+- **Anonymity limits:** Tor protects only TCP proxy-plane traffic; WireGuard direct exposes your real IP to the VPN provider;
+  static proxies see your real IP; OpenVPN over Tor depends on the Tor circuit. The real IP is never used as a connection
+  fallback, but no tool guarantees absolute anonymity.
+- **Legal use:** you are responsible for having written authorization for every target, complying with applicable law and the
+  terms of service of your VPN/proxy providers and network.
 
-## Boas práticas recomendadas para operadores
+## Recommended operator practices
 
-- Rode `scripts/setup.sh` (gera tokens fortes e cria `policy/scope.yaml` nega-tudo por padrão).
-- Mantenha `WEB_OPERATOR_TOKEN`/`WEB_VIEWER_TOKEN` separados e só habilite os papéis necessários.
-- Ative `REPORT_SIGNING_KEY` dedicado, guarde a chave pública Ed25519 e configure `AUDIT_CHECKPOINT_URL`
-  para um destino fora do container.
-- Use escopos de engajamento com janela de validade (`starts_at`/`ends_at`) e confira a aba
-  **Auditoria** (`Verificar integridade` e checkpoints) antes de encerrar um trabalho.
-- Atualize as imagens base e dependências periodicamente (`docker compose build --pull`).
-- Nunca use o projeto para acessar sistemas sem autorização.
+- Run `scripts/setup.sh` (generates strong tokens and creates a deny-all `policy/scope.yaml` by default).
+- Keep `WEB_OPERATOR_TOKEN`/`WEB_VIEWER_TOKEN` separate and enable only the roles you need.
+- Configure a dedicated `REPORT_SIGNING_KEY`, store the Ed25519 public key and set `AUDIT_CHECKPOINT_URL` to a destination
+  outside the container.
+- Use engagement scopes with a validity window (`starts_at`/`ends_at`) and check the **Audit** tab (**Verify integrity** and
+  checkpoints) before closing an engagement.
+- Keep base images and dependencies updated (`docker compose build --pull`).
+- Never use the project to access systems without authorization.

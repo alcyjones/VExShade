@@ -158,9 +158,9 @@ def create_admin_app(state: BrokerState) -> FastAPI:
         return state.config_summary()
 
     @app.get("/api/geo/options")
-    async def geo_options() -> dict[str, Any]:
-        """Catálogo de países/continentes para os seletores de saída (sem rede)."""
-        return public_options()
+    async def geo_options(lang: str = Query(default="en", description="en (padrão) ou pt")) -> dict[str, Any]:
+        """Catálogo de países/continentes para os seletores de saída (sem rede; nomes EN padrão, PT via lang=pt)."""
+        return public_options(lang="pt" if (lang or "").strip().lower().startswith("pt") else "en")
 
     @app.get("/api/metrics")
     async def metrics() -> PlainTextResponse:
@@ -357,9 +357,11 @@ def create_admin_app(state: BrokerState) -> FastAPI:
     async def report(
         window: str = Query(default="24h", description="1h, 6h, 24h ou 7d"),
         format: str = Query(default="json", description="json, md, html ou pdf"),
+        lang: str = Query(default="en", description="en (padrão) ou pt"),
     ) -> Any:
-        """Relatório de engajamento assinado (HMAC-SHA256) em JSON, Markdown, HTML ou PDF."""
+        """Relatório de engajamento assinado (HMAC-SHA256) em JSON, Markdown, HTML ou PDF (EN padrão; PT via lang=pt)."""
         fmt = (format or "json").strip().lower()
+        rlang = "pt" if (lang or "").strip().lower().startswith("pt") else "en"
         if fmt not in ("json", "md", "html", "pdf"):
             raise HTTPException(status_code=400, detail="format deve ser json, md, html ou pdf")
         try:
@@ -371,28 +373,32 @@ def create_admin_app(state: BrokerState) -> FastAPI:
         stem = f"vexshade-report-{time.strftime('%Y%m%d-%H%M%S', time.gmtime())}"
         if fmt == "md":
             return PlainTextResponse(
-                render_markdown(data),
+                render_markdown(data, rlang),
                 media_type="text/markdown; charset=utf-8",
                 headers={"Content-Disposition": f'attachment; filename="{stem}.md"'},
             )
         if fmt == "html":
-            return HTMLResponse(render_html(data))
+            return HTMLResponse(render_html(data, rlang))
         if fmt == "pdf":
             return Response(
-                content=render_pdf(data),
+                content=render_pdf(data, rlang),
                 media_type="application/pdf",
                 headers={"Content-Disposition": f'attachment; filename="{stem}.pdf"'},
             )
         return data
 
     @app.get("/api/report/bundle")
-    async def report_bundle(window: str = Query(default="24h", description="1h, 6h, 24h ou 7d")) -> Response:
+    async def report_bundle(
+        window: str = Query(default="24h", description="1h, 6h, 24h ou 7d"),
+        lang: str = Query(default="en", description="en (padrão) ou pt"),
+    ) -> Response:
         """Bundle ZIP: report.json/md/html + audit.jsonl + manifest.json assinado (para evidência/verificação)."""
+        rlang = "pt" if (lang or "").strip().lower().startswith("pt") else "en"
         try:
             # relatório e audit.jsonl do bundle são capturados sob o mesmo snapshot (sem escritas no meio)
             with state.audit.snapshot():
                 data = generate_report(state, window)
-                blob = build_bundle(state, data)
+                blob = build_bundle(state, data, rlang)
         except ValueError as exc:
             raise HTTPException(status_code=400, detail=str(exc)) from exc
         filename = f"vexshade-report-{time.strftime('%Y%m%d-%H%M%S', time.gmtime())}.zip"

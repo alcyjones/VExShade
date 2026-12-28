@@ -13,7 +13,7 @@ import logging
 from pathlib import Path
 from typing import Any
 
-from ..geo_options import CONTINENT_NAMES, COUNTRIES, continent_of, country_name
+from ..geo_options import CONTINENT_NAMES, CONTINENT_NAMES_EN, COUNTRIES, continent_of, country_name
 
 log = logging.getLogger("egress.geo")
 
@@ -103,14 +103,22 @@ class GeoIP:
                         cont = continent_of(iso_up)
                         if cont:
                             out["region"] = cont
-                            out["region_name"] = CONTINENT_NAMES[cont]
+                            out["region_name"] = CONTINENT_NAMES_EN.get(cont, CONTINENT_NAMES.get(cont, ""))
+                            out["region_name_pt"] = CONTINENT_NAMES.get(cont, "")
                     names = country.get("names")
                     if isinstance(names, dict) and names:
-                        name = names.get("pt-BR") or names.get("en") or next(iter(names.values()), None)
-                        if name:
-                            out["country_name"] = str(name)
+                        name_en = names.get("en")
+                        name_pt = names.get("pt-BR")
+                        if name_en:
+                            out["country_name"] = str(name_en)
+                        elif name_pt or names:
+                            out["country_name"] = str(name_pt or next(iter(names.values()), ""))
+                        if name_pt:
+                            out["country_name_pt"] = str(name_pt)
                     if out.get("country") and not out.get("country_name"):
-                        out["country_name"] = country_name(out["country"])
+                        out["country_name"] = country_name(out["country"], "en")
+                    if out.get("country") and not out.get("country_name_pt"):
+                        out["country_name_pt"] = country_name(out["country"], "pt")
                 city = rec.get("city")
                 if isinstance(city, dict):
                     cnames = city.get("names")

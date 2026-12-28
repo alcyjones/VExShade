@@ -1026,11 +1026,289 @@ COUNTRIES: dict[str, dict[str, str]] = {
 }
 
 
-def country_name(code: str | None) -> str:
+CONTINENT_NAMES_EN: dict[str, str] = {
+    "AF": "Africa",
+    "AN": "Antarctica",
+    "AS": "Asia",
+    "EU": "Europe",
+    "NA": "North America",
+    "OC": "Oceania",
+    "SA": "South America",
+}
+
+# English country names (ISO 3166-1 alpha-2) — default UI/report language
+COUNTRIES_EN: dict[str, str] = {
+    "AD": "Andorra",
+    "AE": "United Arab Emirates",
+    "AF": "Afghanistan",
+    "AG": "Antigua & Barbuda",
+    "AI": "Anguilla",
+    "AL": "Albania",
+    "AM": "Armenia",
+    "AO": "Angola",
+    "AQ": "Antarctica",
+    "AR": "Argentina",
+    "AS": "American Samoa",
+    "AT": "Austria",
+    "AU": "Australia",
+    "AW": "Aruba",
+    "AX": "Åland Islands",
+    "AZ": "Azerbaijan",
+    "BA": "Bosnia & Herzegovina",
+    "BB": "Barbados",
+    "BD": "Bangladesh",
+    "BE": "Belgium",
+    "BF": "Burkina Faso",
+    "BG": "Bulgaria",
+    "BH": "Bahrain",
+    "BI": "Burundi",
+    "BJ": "Benin",
+    "BL": "St. Barthélemy",
+    "BM": "Bermuda",
+    "BN": "Brunei",
+    "BO": "Bolivia",
+    "BQ": "Caribbean Netherlands",
+    "BR": "Brazil",
+    "BS": "Bahamas",
+    "BT": "Bhutan",
+    "BV": "Bouvet Island",
+    "BW": "Botswana",
+    "BY": "Belarus",
+    "BZ": "Belize",
+    "CA": "Canada",
+    "CC": "Cocos (Keeling) Islands",
+    "CD": "Congo - Kinshasa",
+    "CF": "Central African Republic",
+    "CG": "Congo - Brazzaville",
+    "CH": "Switzerland",
+    "CI": "Côte d’Ivoire",
+    "CK": "Cook Islands",
+    "CL": "Chile",
+    "CM": "Cameroon",
+    "CN": "China",
+    "CO": "Colombia",
+    "CR": "Costa Rica",
+    "CU": "Cuba",
+    "CV": "Cape Verde",
+    "CW": "Curaçao",
+    "CX": "Christmas Island",
+    "CY": "Cyprus",
+    "CZ": "Czechia",
+    "DE": "Germany",
+    "DJ": "Djibouti",
+    "DK": "Denmark",
+    "DM": "Dominica",
+    "DO": "Dominican Republic",
+    "DZ": "Algeria",
+    "EC": "Ecuador",
+    "EE": "Estonia",
+    "EG": "Egypt",
+    "EH": "Western Sahara",
+    "ER": "Eritrea",
+    "ES": "Spain",
+    "ET": "Ethiopia",
+    "FI": "Finland",
+    "FJ": "Fiji",
+    "FK": "Falkland Islands",
+    "FM": "Micronesia",
+    "FO": "Faroe Islands",
+    "FR": "France",
+    "GA": "Gabon",
+    "GB": "United Kingdom",
+    "GD": "Grenada",
+    "GE": "Georgia",
+    "GF": "French Guiana",
+    "GG": "Guernsey",
+    "GH": "Ghana",
+    "GI": "Gibraltar",
+    "GL": "Greenland",
+    "GM": "Gambia",
+    "GN": "Guinea",
+    "GP": "Guadeloupe",
+    "GQ": "Equatorial Guinea",
+    "GR": "Greece",
+    "GS": "South Georgia & South Sandwich Islands",
+    "GT": "Guatemala",
+    "GU": "Guam",
+    "GW": "Guinea-Bissau",
+    "GY": "Guyana",
+    "HK": "Hong Kong SAR China",
+    "HM": "Heard Island & McDonald Islands",
+    "HN": "Honduras",
+    "HR": "Croatia",
+    "HT": "Haiti",
+    "HU": "Hungary",
+    "ID": "Indonesia",
+    "IE": "Ireland",
+    "IL": "Israel",
+    "IM": "Isle of Man",
+    "IN": "India",
+    "IO": "British Indian Ocean Territory",
+    "IQ": "Iraq",
+    "IR": "Iran",
+    "IS": "Iceland",
+    "IT": "Italy",
+    "JE": "Jersey",
+    "JM": "Jamaica",
+    "JO": "Jordan",
+    "JP": "Japan",
+    "KE": "Kenya",
+    "KG": "Kyrgyzstan",
+    "KH": "Cambodia",
+    "KI": "Kiribati",
+    "KM": "Comoros",
+    "KN": "St. Kitts & Nevis",
+    "KP": "North Korea",
+    "KR": "South Korea",
+    "KW": "Kuwait",
+    "KY": "Cayman Islands",
+    "KZ": "Kazakhstan",
+    "LA": "Laos",
+    "LB": "Lebanon",
+    "LC": "St. Lucia",
+    "LI": "Liechtenstein",
+    "LK": "Sri Lanka",
+    "LR": "Liberia",
+    "LS": "Lesotho",
+    "LT": "Lithuania",
+    "LU": "Luxembourg",
+    "LV": "Latvia",
+    "LY": "Libya",
+    "MA": "Morocco",
+    "MC": "Monaco",
+    "MD": "Moldova",
+    "ME": "Montenegro",
+    "MF": "St. Martin",
+    "MG": "Madagascar",
+    "MH": "Marshall Islands",
+    "MK": "North Macedonia",
+    "ML": "Mali",
+    "MM": "Myanmar (Burma)",
+    "MN": "Mongolia",
+    "MO": "Macao SAR China",
+    "MP": "Northern Mariana Islands",
+    "MQ": "Martinique",
+    "MR": "Mauritania",
+    "MS": "Montserrat",
+    "MT": "Malta",
+    "MU": "Mauritius",
+    "MV": "Maldives",
+    "MW": "Malawi",
+    "MX": "Mexico",
+    "MY": "Malaysia",
+    "MZ": "Mozambique",
+    "NA": "Namibia",
+    "NC": "New Caledonia",
+    "NE": "Niger",
+    "NF": "Norfolk Island",
+    "NG": "Nigeria",
+    "NI": "Nicaragua",
+    "NL": "Netherlands",
+    "NO": "Norway",
+    "NP": "Nepal",
+    "NR": "Nauru",
+    "NU": "Niue",
+    "NZ": "New Zealand",
+    "OM": "Oman",
+    "PA": "Panama",
+    "PE": "Peru",
+    "PF": "French Polynesia",
+    "PG": "Papua New Guinea",
+    "PH": "Philippines",
+    "PK": "Pakistan",
+    "PL": "Poland",
+    "PM": "St. Pierre & Miquelon",
+    "PN": "Pitcairn Islands",
+    "PR": "Puerto Rico",
+    "PS": "Palestinian Territories",
+    "PT": "Portugal",
+    "PW": "Palau",
+    "PY": "Paraguay",
+    "QA": "Qatar",
+    "RE": "Réunion",
+    "RO": "Romania",
+    "RS": "Serbia",
+    "RU": "Russia",
+    "RW": "Rwanda",
+    "SA": "Saudi Arabia",
+    "SB": "Solomon Islands",
+    "SC": "Seychelles",
+    "SD": "Sudan",
+    "SE": "Sweden",
+    "SG": "Singapore",
+    "SH": "St. Helena, Ascension & Tristan da Cunha",
+    "SI": "Slovenia",
+    "SJ": "Svalbard & Jan Mayen",
+    "SK": "Slovakia",
+    "SL": "Sierra Leone",
+    "SM": "San Marino",
+    "SN": "Senegal",
+    "SO": "Somalia",
+    "SR": "Suriname",
+    "SS": "South Sudan",
+    "ST": "São Tomé & Príncipe",
+    "SV": "El Salvador",
+    "SX": "Sint Maarten",
+    "SY": "Syria",
+    "SZ": "Eswatini",
+    "TC": "Turks & Caicos Islands",
+    "TD": "Chad",
+    "TF": "French Southern and Antarctic Lands",
+    "TG": "Togo",
+    "TH": "Thailand",
+    "TJ": "Tajikistan",
+    "TK": "Tokelau",
+    "TL": "Timor-Leste",
+    "TM": "Turkmenistan",
+    "TN": "Tunisia",
+    "TO": "Tonga",
+    "TR": "Türkiye",
+    "TT": "Trinidad & Tobago",
+    "TV": "Tuvalu",
+    "TW": "Taiwan",
+    "TZ": "Tanzania",
+    "UA": "Ukraine",
+    "UG": "Uganda",
+    "UM": "U.S. Outlying Islands",
+    "US": "United States",
+    "UY": "Uruguay",
+    "UZ": "Uzbekistan",
+    "VA": "Vatican City",
+    "VC": "St. Vincent & Grenadines",
+    "VE": "Venezuela",
+    "VG": "British Virgin Islands",
+    "VI": "U.S. Virgin Islands",
+    "VN": "Vietnam",
+    "VU": "Vanuatu",
+    "WF": "Wallis & Futuna",
+    "WS": "Samoa",
+    "YE": "Yemen",
+    "YT": "Mayotte",
+    "ZA": "South Africa",
+    "ZM": "Zambia",
+    "ZW": "Zimbabwe",
+}
+
+
+def country_name(code: str | None, lang: str = "en") -> str:
     if not code:
         return ""
-    info = COUNTRIES.get(str(code).strip().upper())
-    return info["name"] if info else str(code).upper()
+    up = str(code).strip().upper()
+    if not up:
+        return ""
+    if str(lang or "en").lower().startswith("pt"):
+        info = COUNTRIES.get(up)
+        return info["name"] if info else up
+    return COUNTRIES_EN.get(up) or (COUNTRIES.get(up) or {}).get("name") or up
+
+
+def continent_name(code: str | None, lang: str = "en") -> str:
+    if not code:
+        return ""
+    up = str(code).strip().upper()
+    if str(lang or "en").lower().startswith("pt"):
+        return CONTINENT_NAMES.get(up, up)
+    return CONTINENT_NAMES_EN.get(up, CONTINENT_NAMES.get(up, up))
 
 
 def continent_of(code: str | None) -> str | None:
@@ -1058,7 +1336,7 @@ def _resolve_region(raw: Any) -> str:
         return up
     norm = normalize_text(text)
     for code, name in CONTINENT_NAMES.items():
-        if normalize_text(name) == norm:
+        if normalize_text(name) == norm or normalize_text(CONTINENT_NAMES_EN.get(code, "")) == norm:
             return code
     aliases = {"europe": "EU", "south america": "SA", "north america": "NA", "africa": "AF", "asia": "AS", "oceania": "OC", "antarctica": "AN"}
     if norm in aliases:
@@ -1115,11 +1393,11 @@ def normalize_exit_pref(raw: Any) -> dict[str, Any] | None:
         if not codes:
             raise ValueError("selecione ao menos um país")
         codes.sort(key=lambda c: normalize_text(country_name(c)))
-        label = "Países: " + ", ".join(country_name(c) for c in codes)
+        label = "Countries: " + ", ".join(country_name(c) for c in codes)
         return {"mode": "countries", "countries": codes, "label": label}
     if mode in ("region", "continent", "continente", "regiao", "região"):
         code = _resolve_region(raw.get("region") or raw.get("continent"))
-        return {"mode": "region", "region": code, "label": f"Continente: {CONTINENT_NAMES[code]}"}
+        return {"mode": "region", "region": code, "label": f"Continent: {CONTINENT_NAMES_EN.get(code, CONTINENT_NAMES[code])}"}
     if mode in ("city", "cidade"):
         city = re.sub(r"\s+", " ", str(raw.get("city") or "")).strip()
         if not city:
@@ -1129,7 +1407,7 @@ def normalize_exit_pref(raw: Any) -> dict[str, Any] | None:
         country = str(raw.get("country") or "").strip().upper() or None
         if country and country not in COUNTRIES:
             raise ValueError(f"país inválido para a cidade: {raw.get('country')!r}")
-        label = f"Cidade: {city}" + (f" ({country})" if country else "")
+        label = f"City: {city}" + (f" ({country})" if country else "")
         pref: dict[str, Any] = {"mode": "city", "city": city, "label": label}
         if country:
             pref["country"] = country
@@ -1139,7 +1417,7 @@ def normalize_exit_pref(raw: Any) -> dict[str, Any] | None:
 
 def pref_label(pref: dict[str, Any] | None) -> str:
     if not pref:
-        return "Qualquer saída (tudo)"
+        return "Any exit (all)"
     return str(pref.get("label") or pref.get("mode") or "—")
 
 
@@ -1199,24 +1477,39 @@ def geo_from_metadata(meta: dict[str, Any] | None) -> dict[str, Any] | None:
     out: dict[str, Any] = {}
     if country:
         out["country"] = country
-        out["country_name"] = country_name(country)
+        out["country_name"] = country_name(country, "en")
+        out["country_name_pt"] = country_name(country, "pt")
     if city:
         out["city"] = city
     if region:
         out["region"] = region
-        out["region_name"] = CONTINENT_NAMES[region]
+        out["region_name"] = CONTINENT_NAMES_EN.get(region, CONTINENT_NAMES[region])
+        out["region_name_pt"] = CONTINENT_NAMES[region]
     if meta.get("label"):
         out["label"] = str(meta["label"]).strip()[:120]
     return out
 
 
-def public_options() -> dict[str, Any]:
-    """Catálogo para os seletores da interface (países ordenados por nome + continentes)."""
-    countries = [
-        {"code": code, "name": info["name"], "continent": info["continent"], "continent_name": CONTINENT_NAMES[info["continent"]]}
-        for code, info in sorted(COUNTRIES.items(), key=lambda kv: normalize_text(kv[1]["name"]))
+def public_options(lang: str = "en") -> dict[str, Any]:
+    """Catálogo para os seletores da interface (países ordenados por nome + continentes).
+
+    ``lang``: "en" (padrão) ou "pt" para nomes em português.
+    """
+    pt = str(lang or "en").lower().startswith("pt")
+    countries = []
+    for code, info in COUNTRIES.items():
+        name = info["name"] if pt else (COUNTRIES_EN.get(code) or info["name"])
+        countries.append(
+            {
+                "code": code,
+                "name": name,
+                "continent": info["continent"],
+                "continent_name": continent_name(info["continent"], "pt" if pt else "en"),
+            }
+        )
+    countries.sort(key=lambda c: normalize_text(c["name"]))
+    continents = [
+        {"code": k, "name": (CONTINENT_NAMES[k] if pt else CONTINENT_NAMES_EN.get(k, v))}
+        for k, v in CONTINENT_NAMES.items()
     ]
-    return {
-        "countries": countries,
-        "continents": [{"code": k, "name": v} for k, v in CONTINENT_NAMES.items()],
-    }
+    return {"countries": countries, "continents": continents}

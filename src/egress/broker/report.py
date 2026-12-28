@@ -337,6 +337,158 @@ def verify_audit_jsonl(raw: str | bytes) -> dict[str, Any]:
     return result
 
 
+# ------------------------------------------------------------------ render (EN default, PT optional)
+_MD_EN = [
+    ("# VExShade — Relatório de engajamento", "# VExShade — Engagement report"),
+    ("**Gerado em:**", "**Generated at:**"),
+    ("**Janela de análise:**", "**Analysis window:**"),
+    ("**Versão do VExShade:**", "**VExShade version:**"),
+    ("**Assinatura:**", "**Signature:**"),
+    ("**Assinatura Ed25519:**", "**Ed25519 signature:**"),
+    ("**Engajamento ativo:**", "**Active engagement:**"),
+    ("· cliente ", "· client "),
+    ("## Escopo autorizado (allowlist)", "## Authorized scope (allowlist)"),
+    ("- Domínios: ", "- Domains: "),
+    ("(nenhum)", "(none)"),
+    ("- Rate limit por alvo: ", "- Rate limit per target: "),
+    ("## Estatísticas da janela", "## Window statistics"),
+    ("| Métrica | Valor |", "| Metric | Value |"),
+    ("### Top alvos", "### Top targets"),
+    ("| Alvo | Eventos |", "| Target | Events |"),
+    ("(sem alvos na janela)", "(no targets in the window)"),
+    ("### Exit IPs usados", "### Exit IPs used"),
+    ("| Exit IP | Tipo | País | ASN | Eventos |", "| Exit IP | Type | Country | ASN | Events |"),
+    ("(sem exit IPs registrados na janela)", "(no exit IPs recorded in the window)"),
+    ("## Auto-rotação / burnlist", "## Auto-rotation / burnlist"),
+    ("Rotação automática: ativa", "Automatic rotation: enabled"),
+    ("Rotação automática: desligada", "Automatic rotation: disabled"),
+    (" em ", " in "),
+    ("Auto-rotações na janela: ", "Auto-rotations in window: "),
+    ("exits queimados ativos: ", "active burned exits: "),
+    ("## Sessões ativas no momento da geração", "## Active sessions at generation time"),
+    ("| Sessão | Plano | Rótulo | Gateway | Geração | Requisições | Último exit |", "| Session | Plane | Label | Gateway | Generation | Requests | Last exit |"),
+    ("(nenhuma sessão ativa)", "(no active sessions)"),
+    ("## Eventos de bloqueio / erro / auto-rotação recentes", "## Recent block / error / auto-rotation events"),
+    ("| Quando | Evento | Sessão | Alvo | Detalhe |", "| When | Event | Session | Target | Detail |"),
+    ("(nenhum evento de bloqueio/erro na janela)", "(no block/error events in the window)"),
+    ("## Cadeia de auditoria", "## Audit chain"),
+    ("· entradas: ", "· entries: "),
+    ("· com hash: ", "· hashed: "),
+    ("· legado: ", "· legacy: "),
+    ("· último seq: ", "· last seq: "),
+    ("- erro: ", "- error: "),
+    ("## Assinatura", "## Signature"),
+    ("Verifique o bundle com: `python3 scripts/verify_report.py --bundle <arquivo.zip> --key <chave>`.", "Verify the bundle with: `python3 scripts/verify_report.py --bundle <file.zip> --key <key>`."),
+]
+_HTML_EN = [
+    ('<html lang="pt-BR">', '<html lang="en">'),
+    ("<title>VExShade — Relatório de engajamento</title>", "<title>VExShade — Engagement report</title>"),
+    ("<h1>VExShade — Relatório de engajamento</h1>", "<h1>VExShade — Engagement report</h1>"),
+    ("Gerado em ", "Generated at "),
+    (" · janela ", " · window "),
+    ("<h2>Escopo autorizado (allowlist)</h2>", "<h2>Authorized scope (allowlist)</h2>"),
+    ("<strong>Domínios:</strong>", "<strong>Domains:</strong>"),
+    ("<strong>Rate limit por alvo:</strong>", "<strong>Rate limit per target:</strong>"),
+    ("(nenhum)", "(none)"),
+    ("<h2>Estatísticas da janela</h2>", "<h2>Window statistics</h2>"),
+    ("<th>Métrica</th><th>Valor</th>", "<th>Metric</th><th>Value</th>"),
+    ("<h2>Top alvos</h2>", "<h2>Top targets</h2>"),
+    ("<th>Alvo</th><th>Eventos</th>", "<th>Target</th><th>Events</th>"),
+    ("<h2>Exit IPs usados</h2>", "<h2>Exit IPs used</h2>"),
+    ("<th>Exit IP</th><th>Tipo</th><th>País</th><th>ASN</th><th>Eventos</th>", "<th>Exit IP</th><th>Type</th><th>Country</th><th>ASN</th><th>Events</th>"),
+    ("(sem registros)", "(no records)"),
+    ("<h2>Auto-rotação / burnlist</h2>", "<h2>Auto-rotation / burnlist</h2>"),
+    ("Rotação automática: ativa", "Automatic rotation: enabled"),
+    ("Rotação automática: desligada", "Automatic rotation: disabled"),
+    (" em ", " in "),
+    ("Auto-rotações na janela: ", "Auto-rotations in window: "),
+    ("exits queimados ativos: ", "active burned exits: "),
+    ("<h2>Sessões ativas no momento da geração</h2>", "<h2>Active sessions at generation time</h2>"),
+    ("<th>Sessão</th><th>Plano</th><th>Rótulo</th><th>Gateway</th><th>Geração</th><th>Requisições</th><th>Último exit</th>", "<th>Session</th><th>Plane</th><th>Label</th><th>Gateway</th><th>Generation</th><th>Requests</th><th>Last exit</th>"),
+    ("<h2>Eventos de bloqueio / erro / auto-rotação recentes</h2>", "<h2>Recent block / error / auto-rotation events</h2>"),
+    ("<th>Quando</th><th>Evento</th><th>Sessão</th><th>Alvo</th><th>Detalhe</th>", "<th>When</th><th>Event</th><th>Session</th><th>Target</th><th>Detail</th>"),
+    ("<h2>Cadeia de auditoria</h2>", "<h2>Audit chain</h2>"),
+    ("entradas: ", "entries: "),
+    ("com hash: ", "hashed: "),
+    ("legado: ", "legacy: "),
+    ("último seq: ", "last seq: "),
+    (">FALHOU<", ">FAILED<"),
+    ("<h2>Assinatura</h2>", "<h2>Signature</h2>"),
+    ('Verifique o bundle com <span class="mono">python3 scripts/verify_report.py --bundle &lt;arquivo.zip&gt; --key &lt;chave&gt;</span>.', 'Verify the bundle with <span class="mono">python3 scripts/verify_report.py --bundle &lt;file.zip&gt; --key &lt;key&gt;</span>.'),
+]
+_PDF_EN = [
+    ("VExShade - relatorio de engajamento - pagina ", "VExShade - Engagement report - page "),
+    ("VExShade - Relatorio de engajamento", "VExShade - Engagement report"),
+    ("Gerado em ", "Generated at "),
+    (" | janela ", " | window "),
+    ("Escopo autorizado (allowlist)", "Authorized scope (allowlist)"),
+    ("Dominios: ", "Domains: "),
+    ("(nenhum)", "(none)"),
+    ("Rate limit por alvo: ", "Rate limit per target: "),
+    ("Estatisticas da janela", "Window statistics"),
+    ("eventos na janela", "events in window"),
+    ("conexoes permitidas", "allowed connections"),
+    ("requisicoes HTTP", "HTTP requests"),
+    ("auto-rotacoes", "auto-rotations"),
+    ("exit IPs distintos", "distinct exit IPs"),
+    ("sessoes criadas", "sessions created"),
+    ("sessoes fechadas", "sessions closed"),
+    ("sessoes expiradas", "sessions expired"),
+    ("execucoes L3", "L3 executions"),
+    ("checks de saida", "exit checks"),
+    ("Status HTTP: ", "HTTP status: "),
+    ("Top alvos", "Top targets"),
+    ("evento(s)", "event(s)"),
+    ("(sem alvos na janela)", "(no targets in the window)"),
+    ("Exit IPs usados", "Exit IPs used"),
+    ("(sem exit IPs registrados na janela)", "(no exit IPs recorded in the window)"),
+    ("Auto-rotacao / burnlist", "Auto-rotation / burnlist"),
+    ("Rotacao automatica: ativa", "Automatic rotation: enabled"),
+    ("Rotacao automatica: desligada", "Automatic rotation: disabled"),
+    (" em ", " in "),
+    ("Auto-rotacoes na janela: ", "Auto-rotations in window: "),
+    ("exits queimados ativos: ", "active burned exits: "),
+    ("Sessoes ativas no momento da geracao", "Active sessions at generation time"),
+    ("(nenhuma sessao ativa)", "(no active sessions)"),
+    ("Eventos de bloqueio / erro / auto-rotacao recentes", "Recent block / error / auto-rotation events"),
+    (" | sessao ", " | session "),
+    (" | alvo ", " | target "),
+    ("(nenhum evento de bloqueio/erro na janela)", "(no block/error events in the window)"),
+    ("Cadeia de auditoria", "Audit chain"),
+    ("entradas: ", "entries: "),
+    ("com hash: ", "hashed: "),
+    ("legado: ", "legacy: "),
+    ("ultimo seq: ", "last seq: "),
+    ("FALHOU", "FAILED"),
+    ("erro: ", "error: "),
+    ("Assinatura", "Signature"),
+    ("Verifique o bundle com: python3 scripts/verify_report.py --bundle <arquivo.zip> --key <chave>", "Verify the bundle with: python3 scripts/verify_report.py --bundle <file.zip> --key <key>"),
+]
+
+
+def _is_pt(lang: str | None) -> bool:
+    return str(lang or "").lower().startswith("pt")
+
+
+def _localize(text: str, pairs: list[tuple[str, str]]) -> str:
+    for old, new in pairs:
+        if old in text:
+            text = text.replace(old, new)
+    return text
+
+
+def _localize_md(text: str, lang: str = "en") -> str:
+    return text if _is_pt(lang) else _localize(text, _MD_EN)
+
+
+def _localize_html(text: str, lang: str = "en") -> str:
+    return text if _is_pt(lang) else _localize(text, _HTML_EN)
+
+
+def _localize_pdf_text(text: str, lang: str = "en") -> str:
+    return text if _is_pt(lang) else _localize(text, _PDF_EN)
+
+
 # ------------------------------------------------------------------ render
 def _fmt_ts(value: Any) -> str:
     if value is None:
@@ -346,7 +498,7 @@ def _fmt_ts(value: Any) -> str:
     return str(value)
 
 
-def render_markdown(report: dict[str, Any]) -> str:
+def render_markdown(report: dict[str, Any], lang: str = "en") -> str:
     t = report.get("stats", {}).get("totals", {})
     sig = report.get("signature", {})
     chain = report.get("audit_chain", {})
@@ -465,7 +617,7 @@ def render_markdown(report: dict[str, Any]) -> str:
     lines.append("")
     lines.append("Verifique o bundle com: `python3 scripts/verify_report.py --bundle <arquivo.zip> --key <chave>`.")
     lines.append("")
-    return "\n".join(lines)
+    return _localize_md("\n".join(lines), lang)
 
 
 def _h(value: Any) -> str:
@@ -484,7 +636,7 @@ def _table(headers: list[str], rows: list[list[Any]]) -> str:
     return "".join(out)
 
 
-def render_html(report: dict[str, Any]) -> str:
+def render_html(report: dict[str, Any], lang: str = "en") -> str:
     t = report.get("stats", {}).get("totals", {})
     sig = report.get("signature", {})
     ed = sig.get("ed25519") if isinstance(sig, dict) else None
@@ -508,7 +660,7 @@ def render_html(report: dict[str, Any]) -> str:
                 for s in report.get("sessions", [])]
     blocked = [[e.get("ts"), e.get("event"), e.get("session") or "—", e.get("target") or "—",
                 str(e.get("detail") or "")[:140]] for e in report.get("recent_blocked", [])[:30]]
-    return f"""<!doctype html>
+    html_out = f"""<!doctype html>
 <html lang="pt-BR"><head><meta charset="utf-8"><title>VExShade — Relatório de engajamento</title>
 <style>
  body {{ font: 13px/1.55 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; color: #1d1d1f; background: #ffffff; max-width: 980px; margin: 24px auto; padding: 0 18px; }}
@@ -546,6 +698,7 @@ Auto-rotações na janela: {_h(ar.get('total_in_window'))} · exits queimados at
 <div class="sig mono">alg: {_h(sig.get('alg'))}<br>key_id: {_h(sig.get('key_id'))}<br>payload_sha256: {_h(sig.get('payload_sha256'))}<br>signature: {_h(sig.get('signature'))}{(("<br><br>alg: " + _h(ed.get("alg")) + "<br>key_id: " + _h(ed.get("key_id")) + "<br>public_key: " + _h(ed.get("public_key")) + "<br>signature: " + _h(ed.get("signature"))) if isinstance(ed, dict) else "")}</div>
 <p class="muted">Verifique o bundle com <span class="mono">python3 scripts/verify_report.py --bundle &lt;arquivo.zip&gt; --key &lt;chave&gt;</span>.</p>
 </body></html>"""
+    return _localize_html(html_out, lang)
 
 
 # ------------------------------------------------------------------ PDF (puro Python)
@@ -583,10 +736,11 @@ class _PdfBuilder:
     TOP = 54.0
     BOTTOM = 48.0
 
-    def __init__(self) -> None:
+    def __init__(self, translate=None) -> None:
         self.pages: list[list[str]] = []
         self.ops: list[str] = []
         self.y = 0.0
+        self.translate = translate
         self._new_page()
 
     def _new_page(self) -> None:
@@ -598,9 +752,12 @@ class _PdfBuilder:
 
     def _footer(self) -> None:
         n = len(self.pages)
+        footer = f"VExShade - relatorio de engajamento - pagina {n}"
+        if self.translate:
+            footer = self.translate(footer)
         self.ops.append(
             f"BT /F1 7.5 Tf 0.45 0.50 0.56 rg {self.MARGIN_X:.2f} 26 Td "
-            f"(VExShade - relatorio de engajamento - pagina {n}) Tj ET"
+            f"({_pdf_escape(footer)}) Tj ET"
         )
 
     def _ensure(self, needed: float) -> None:
@@ -611,6 +768,8 @@ class _PdfBuilder:
         self.y -= amount
 
     def line(self, text: Any, size: float = 9.0, font: str = "F1", color: tuple[float, float, float] = (0.10, 0.13, 0.17), indent: float = 0.0) -> None:
+        if self.translate and text is not None:
+            text = self.translate(str(text))
         font_width = 0.60 if font == "F3" else 0.52
         max_chars = max(20, int((self.PAGE_W - 2 * self.MARGIN_X - indent) / (size * font_width)))
         for part in _pdf_wrap(text, max_chars):
@@ -677,9 +836,9 @@ class _PdfBuilder:
         return bytes(out)
 
 
-def render_pdf(report: dict[str, Any]) -> bytes:
+def render_pdf(report: dict[str, Any], lang: str = "en") -> bytes:
     """Gera o relatório assinado em PDF (texto selecionável, sem dependências externas)."""
-    pdf = _PdfBuilder()
+    pdf = _PdfBuilder(translate=(lambda t: _localize_pdf_text(t, lang)) if not _is_pt(lang) else None)
     t = report.get("stats", {}).get("totals", {})
     sig = report.get("signature") or {}
     chain = report.get("audit_chain") or {}
@@ -789,13 +948,13 @@ def render_pdf(report: dict[str, Any]) -> bytes:
 
 
 # ------------------------------------------------------------------ bundle
-def build_bundle(state: Any, report: dict[str, Any]) -> bytes:
+def build_bundle(state: Any, report: dict[str, Any], lang: str = "en") -> bytes:
     """ZIP com relatório (json/md/html), audit.jsonl completo e manifest.json assinado."""
     files: dict[str, bytes] = {
         "report.json": json.dumps(report, ensure_ascii=False, indent=2).encode("utf-8"),
-        "report.md": render_markdown(report).encode("utf-8"),
-        "report.html": render_html(report).encode("utf-8"),
-        "report.pdf": render_pdf(report),
+        "report.md": render_markdown(report, lang).encode("utf-8"),
+        "report.html": render_html(report, lang).encode("utf-8"),
+        "report.pdf": render_pdf(report, lang),
         "audit.jsonl": state.audit.export_text().encode("utf-8"),
     }
     manifest: dict[str, Any] = {

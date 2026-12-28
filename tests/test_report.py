@@ -105,10 +105,10 @@ def test_report_markdown_html_pdf(tmp_path):
     state = make_state(tmp_path)
     report = generate_report(state, "24h")
     md = render_markdown(report)
-    assert md.startswith("# VExShade — Relatório de engajamento")
+    assert md.startswith("# VExShade — Engagement report")
     assert "example.com" in md and "HMAC-SHA256" in md and report["signature"]["signature"][:16] in md
     html = render_html(report)
-    assert "<!doctype html>" in html and "example.com" in html and "Assinatura" in html
+    assert "<!doctype html>" in html and "example.com" in html and "Signature" in html
     # conteúdo dinâmico é escapado
     state.audit.verify = lambda: {"ok": True, "entries": 1, "hashed": 1, "legacy": 0, "last_seq": 1, "last_hash": "<script>", "last_ts": None, "error": None}  # type: ignore[method-assign]
     report2 = generate_report(state, "24h")
@@ -116,8 +116,13 @@ def test_report_markdown_html_pdf(tmp_path):
     assert "<script>" not in html2 and "&lt;script&gt;" in html2
     pdf = render_pdf(report)
     assert isinstance(pdf, bytes) and pdf.startswith(b"%PDF-1.4") and pdf.rstrip().endswith(b"%%EOF")
-    assert b"VExShade - Relatorio de engajamento" in pdf
+    assert b"VExShade - Engagement report" in pdf
     assert report["signature"]["payload_sha256"].encode() in pdf
+    # português continua disponível via lang=pt
+    md_pt = render_markdown(report, "pt")
+    assert md_pt.startswith("# VExShade — Relatório de engajamento")
+    assert "Assinatura" in render_html(report, "pt")
+    assert b"VExShade - Relatorio de engajamento" in render_pdf(report, "pt")
 
 
 def test_bundle_verify_and_tamper(tmp_path):

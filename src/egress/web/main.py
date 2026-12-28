@@ -21,13 +21,14 @@ from typing import Any
 import httpx
 import uvicorn
 from fastapi import FastAPI, Header, HTTPException, Request
-from fastapi.responses import HTMLResponse, Response
+from fastapi.responses import HTMLResponse, RedirectResponse, Response
 from fastapi.staticfiles import StaticFiles
 
 from ..admin_pool import BrokerPool, parse_admin_endpoints
 from ..rbac import build_roles, resolve_role, role_allows, role_capabilities
 
 TEMPLATE = Path(__file__).parent / "templates" / "index.html"
+TEMPLATE_PT = Path(__file__).parent / "templates" / "index.pt.html"
 STATIC_DIR = Path(__file__).parent / "static"
 PROXY_METHODS = ["GET", "POST", "PUT", "DELETE"]
 # rotas GET que só admin/operator podem usar (contêm dados sensíveis/exportação)
@@ -70,8 +71,26 @@ def create_app() -> FastAPI:
         return role
 
     @app.get("/", response_class=HTMLResponse)
-    async def index() -> HTMLResponse:
-        return HTMLResponse(TEMPLATE.read_text(encoding="utf-8"))
+    async def index(request: Request, lang: str | None = None) -> Response:
+        """Serve o dashboard em inglês (padrão) ou português (cookie `vexshade_lang`).
+
+        ``/?lang=en|pt`` grava o cookie e redireciona para ``/`` (o seletor de idioma do
+        dashboard aponta para essa rota; o token de sessão em sessionStorage é preservado).
+        """
+        chosen = (lang or "").strip().lower()
+        if chosen in ("en", "pt"):
+            resp: Response = RedirectResponse(url="/", status_code=303)
+            resp.set_cookie(
+                "vexshade_lang",
+                chosen,
+                max_age=365 * 24 * 3600,
+                samesite="lax",
+                httponly=False,
+            )
+            return resp
+        pt = (request.cookies.get("vexshade_lang") or "").strip().lower() == "pt"
+        template = TEMPLATE_PT if pt and TEMPLATE_PT.is_file() else TEMPLATE
+        return HTMLResponse(template.read_text(encoding="utf-8"))
 
     @app.get("/healthz")
     async def healthz() -> dict:
