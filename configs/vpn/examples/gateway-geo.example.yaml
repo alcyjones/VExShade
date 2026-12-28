@@ -1,0 +1,3 @@
+# Também é gerado automaticamente ao aplicar um perfil VPN pela aba Conexões VPN do dashboard.
+# Copie para configs/vpn/active/gw-N.geo.yaml (mesmo N do perfil .wg.conf/.ovpn) para permitir
+# escolher esse gateway por país, continente ou cidade na criação de sessões L3.

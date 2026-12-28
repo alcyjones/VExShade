@@ -1,0 +1,21 @@
+# ============================================================================
+# EXEMPLO (template) — perfil WireGuard da Mullvad para o gateway L3 direto.
+# NÃO use este arquivo diretamente: as chaves são placeholders.
+# No painel da Mullvad baixe "WireGuard configuration file" (zip com vários .conf,
+# ex.: br-sao-wg-201.conf) e importe com:
+#   python3 scripts/import_wireguard.py --name gw-1 \
+#     --input ~/Downloads/mullvad_wireguard_macos_br_sao/br-sao-wg-201.conf
+# O script valida full-tunnel (0.0.0.0/0), remove PostUp/PreUp/PostDown/SaveConfig
+# e grava configs/vpn/active/gw-1.wg.conf (chmod 600).
+# ============================================================================
+[Interface]
+# Device: Sao Paulo WG 201 (exemplo)
+PrivateKey = SUBSTITUA_PELA_SUA_CHAVE_PRIVADA_BASE64_DE_32_BYTES=
+Address = 10.76.79.102/32,fc00:bbbb:bbbb:bb01::d:4f65/128
+DNS = 10.64.0.1
+
+[Peer]
+PublicKey = SUBSTITUA_PELA_CHAVE_PUBLICA_DO_SERVIDOR_BASE64=
+# PresharedKey = (opcional; alguns perfis trazem)
+AllowedIPs = 0.0.0.0/0,::0/0
+Endpoint = 169.150.198.66:51820

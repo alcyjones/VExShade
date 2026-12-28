@@ -1,0 +1,4 @@
+# Perfis ativos ficam aqui e NÃO vão para o git (chmod 600):
+#   gw-N.wg.conf  -> WireGuard direto (ex.: Mullvad; scripts/import_wireguard.py)
+#   gw-N.ovpn (+ gw-N.auth) -> OpenVPN TCP 443 sobre Tor (IVPN/AirVPN; scripts/import_ovpn.py)
+# O gateway escolhe o modo automaticamente (GATEWAY_MODE=auto): .wg.conf tem prioridade.

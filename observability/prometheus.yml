@@ -1,0 +1,15 @@
+# Exemplo de scrape do egress (broker expõe /metrics em 127.0.0.1:9109 no host).
+# Em Docker Desktop (macOS/Windows), host.docker.internal aponta para o host.
+# Em Linux, rode o Prometheus com `extra_hosts: ["host.docker.internal:host-gateway"]`
+# ou troque o target pelo IP do host na rede Docker.
+global:
+  scrape_interval: 15s
+  evaluation_interval: 15s
+
+scrape_configs:
+  - job_name: egress
+    metrics_path: /metrics
+    static_configs:
+      - targets: ["host.docker.internal:9109"]
+        labels:
+          service: egress

@@ -1,0 +1,18 @@
+# Proxies SOCKS5 estáticos para sessões do plano proxy (ex.: VPS próprio com Dante/3proxy/squid).
+# Copie para configs/static_egress/proxies.yaml e ajuste. NÃO versione credenciais reais
+# (configs/static_egress/proxies.yaml está no .gitignore).
+version: 1
+proxies:
+  - name: cliente-a
+    host: 203.0.113.10
+    port: 1080
+    username: egress
+    password: troque-esta-senha
+    # metadados opcionais de localização (para escolher a saída por país/continente/cidade):
+    country: DE
+    city: Frankfurt
+    # region: EU   # derivado do country se omitido
+    label: VPS cliente A
+  # alternativa em URL (socks5:// ou socks5h://; credenciais opcionais):
+  # - name: cliente-b
+  #   url: socks5h://egress:outra-senha@198.51.100.20:1080

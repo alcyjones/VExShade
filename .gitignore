@@ -1,0 +1,35 @@
+# Segredos / configs locais
+configs/geoip/*.mmdb
+.env
+configs/vpn/active/*
+!configs/vpn/active/.gitkeep
+*.auth
+*.ovpn
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+*.egg-info/
+build/
+dist/
+
+# Dados locais
+logs/
+*.log
+*.jsonl
+
+# OS / editor
+.DS_Store
+.idea/
+.vscode/
+
+# proxies SOCKS5 estáticos com credenciais
+configs/static_egress/proxies.yaml
+# engajamentos (escopo/clientes) e escopo ativo
+policy/engagements.json
+policy/scope.yaml

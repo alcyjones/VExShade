@@ -1,0 +1,538 @@
+name: egress
+
+x-app-build: &app-build
+  context: .
+  dockerfile: images/app/Dockerfile
+
+x-broker-env: &broker-env
+  BROKER_TOKEN: ${BROKER_TOKEN:?defina BROKER_TOKEN no .env (copie .env.example)}
+  # portas internas do container (não mude) e portas publicadas no host (aparecem na web)
+  PUBLIC_SOCKS_PORT: ${SOCKS_PORT:-1080}
+  PUBLIC_HTTP_PORT: ${HTTP_PORT:-8080}
+  # TTL do cache de exit IP registrado na auditoria (segundos; padrão 60)
+  EXIT_IP_TTL_SECONDS: ${EXIT_IP_TTL_SECONDS:-60}
+  # Expiração automática de sessões inativas (segundos; padrão 7200 = 2h; 0 desativa)
+  SESSION_TTL_SECONDS: ${SESSION_TTL_SECONDS:-7200}
+  # Nível dos logs do httpx (WARNING evita poluir o docker logs com URLs de alvos)
+  HTTPX_LOG_LEVEL: ${HTTPX_LOG_LEVEL:-WARNING}
+  # GeoIP offline (MMDB em ./configs/geoip), saúde/uptime e alertas
+  GEOIP_CITY_DB: ${GEOIP_CITY_DB:-/etc/egress/geoip/GeoLite2-City.mmdb}
+  GEOIP_ASN_DB: ${GEOIP_ASN_DB:-/etc/egress/geoip/GeoLite2-ASN.mmdb}
+  HEALTH_SAMPLE_SECONDS: ${HEALTH_SAMPLE_SECONDS:-30}
+  AUDIT_VERIFY_INTERVAL_SECONDS: ${AUDIT_VERIFY_INTERVAL_SECONDS:-300}
+  ALERT_WEBHOOK_URL: ${ALERT_WEBHOOK_URL:-}
+  ALERT_TELEGRAM_BOT_TOKEN: ${ALERT_TELEGRAM_BOT_TOKEN:-}
+  ALERT_TELEGRAM_CHAT_ID: ${ALERT_TELEGRAM_CHAT_ID:-}
+  ALERT_COOLDOWN_SECONDS: ${ALERT_COOLDOWN_SECONDS:-300}
+  ALERT_ERROR_SPIKE_THRESHOLD: ${ALERT_ERROR_SPIKE_THRESHOLD:-0}
+  ALERT_ERROR_SPIKE_WINDOW_SECONDS: ${ALERT_ERROR_SPIKE_WINDOW_SECONDS:-300}
+  TOOLBOX_ALLOWED_BINS: ${TOOLBOX_ALLOWED_BINS:-nmap,curl,ping,dig,host,nslookup,nc,openssl,whois,traceroute,jq}
+  # Fase 2: Redis (sessões compartilhadas/persistentes), métricas Prometheus e auto-rotação/burnlist
+  REDIS_URL: ${REDIS_URL:-redis://redis:6379/0}
+  ADMIN_SOCKET: ${ADMIN_SOCKET:-/run/egress/admin.sock}
+  METRICS_ENABLED: ${METRICS_ENABLED:-true}
+  METRICS_PORT: ${METRICS_PORT:-9109}
+  AUTO_ROTATE_ENABLED: ${AUTO_ROTATE_ENABLED:-true}
+  AUTO_ROTATE_THRESHOLD: ${AUTO_ROTATE_THRESHOLD:-3}
+  AUTO_ROTATE_WINDOW_SECONDS: ${AUTO_ROTATE_WINDOW_SECONDS:-300}
+  AUTO_ROTATE_STATUSES: ${AUTO_ROTATE_STATUSES:-403,429}
+  BURN_TTL_SECONDS: ${BURN_TTL_SECONDS:-3600}
+  # Fase 3: histórico SQLite e assinatura do relatório de engajamento
+  HISTORY_DB_PATH: ${HISTORY_DB_PATH:-/var/log/egress/history.db}
+  HISTORY_RETENTION_DAYS: ${HISTORY_RETENTION_DAYS:-30}
+  REPORT_SIGNING_KEY: ${REPORT_SIGNING_KEY:-}
+  STATIC_EGRESS_FILE: ${STATIC_EGRESS_FILE:-/etc/egress/static_egress/proxies.yaml}
+  GATEWAY_GEO_DIR: ${GATEWAY_GEO_DIR:-/etc/egress/vpn}
+  EXIT_PREF_MAX_ATTEMPTS: ${EXIT_PREF_MAX_ATTEMPTS:-10}
+  # URLs internas de MCP HTTP para o diagnóstico da aba Integrações (mcp-http e alias ARTEX egress-mcp)
+  MCP_PROBE_URLS: ${MCP_PROBE_URLS:-http://mcp-http:8765/mcp,http://egress-mcp:8765/mcp}
+  # Fase 4A: engajamentos, saúde de proxies, governança MCP, checkpoints externos e rate limit compartilhado
+  ENGAGEMENTS_FILE: ${ENGAGEMENTS_FILE:-/etc/egress/engagements.json}
+  MCP_AGENTS_FILE: ${MCP_AGENTS_FILE:-/run/egress/mcp_agents.json}
+  APPROVAL_TTL_SECONDS: ${APPROVAL_TTL_SECONDS:-180}
+  STATIC_HEALTH_INTERVAL_SECONDS: ${STATIC_HEALTH_INTERVAL_SECONDS:-300}
+  AUDIT_CHECKPOINT_URL: ${AUDIT_CHECKPOINT_URL:-}
+  AUDIT_CHECKPOINT_INTERVAL_SECONDS: ${AUDIT_CHECKPOINT_INTERVAL_SECONDS:-300}
+  AUDIT_CHECKPOINT_FILE: ${AUDIT_CHECKPOINT_FILE:-/var/log/egress/audit_checkpoints.jsonl}
+  TOR_SOCKS_HOST: tor-core
+  TOR_SOCKS_PORT: "9050"
+  POLICY_FILE: /etc/egress/scope.yaml
+  AUDIT_FILE: /var/log/egress/audit.jsonl
+  EGRESS_RUN_DIR: /run/egress
+  GATEWAY_SLOTS: ${GATEWAY_SLOTS:-1,2}
+  EGRESS_CHECK_URL: ${EGRESS_CHECK_URL:-https://check.torproject.org/api/ip}
+
+services:
+  # ------------------------------------------------------------------ Tor
+  tor-core:
+    build:
+      context: .
+      dockerfile: images/tor/Dockerfile
+    restart: unless-stopped
+    environment:
+      TOR_CONTROL_PASSWORD: ${TOR_CONTROL_PASSWORD:-troque-esta-senha-control}
+      TOR_MAX_CIRCUIT_DIRTINESS: ${TOR_MAX_CIRCUIT_DIRTINESS:-10 minutes}
+      TORRC_PATH: /tmp/torrc
+    tmpfs:
+      - /tmp
+    networks: [egress, edge]
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    healthcheck:
+      test: ["CMD-SHELL", "nc -z 127.0.0.1 9050 || exit 1"]
+      interval: 5s
+      timeout: 3s
+      retries: 24
+      start_period: 5s
+
+  # ------------------------------------------------ Redis (sessões compartilhadas)
+  redis:
+    image: redis:7-alpine
+    restart: unless-stopped
+    # sessões com TTL; sem persistência em disco (reiniciou o Redis, sessões ativas expiram naturalmente)
+    command: ["redis-server", "--save", "", "--appendonly", "no", "--maxmemory", "64mb", "--maxmemory-policy", "allkeys-lru"]
+    networks: [egress]
+    security_opt: ["no-new-privileges:true"]
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 12
+      start_period: 2s
+
+  # --------------------------------------------------------------- Broker
+  broker:
+    build: *app-build
+    command: ["egress-broker"]
+    restart: unless-stopped
+    environment: *broker-env
+    volumes:
+      - egress_run:/run/egress
+      - egress_logs:/var/log/egress
+      - ./policy:/etc/egress:rw
+      - ./configs/geoip:/etc/egress/geoip:ro
+      # rw: o dashboard (broker) gerencia proxies estáticos e perfis VPN (gw-N.* + profiles.json)
+      - ./configs/static_egress:/etc/egress/static_egress:rw
+      - ./configs/vpn/active:/etc/egress/vpn:rw
+    ports:
+      - "127.0.0.1:${SOCKS_PORT:-1080}:1080"
+      - "127.0.0.1:${HTTP_PORT:-8080}:8080"
+      - "127.0.0.1:${METRICS_PORT:-9109}:9109"
+    networks: [egress, edge]
+    read_only: true
+    tmpfs: [/tmp]
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    depends_on:
+      tor-core:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "python", "-c", "import socket; s=socket.socket(socket.AF_UNIX); s.settimeout(2); s.connect('/run/egress/admin.sock')"]
+      interval: 10s
+      timeout: 3s
+      retries: 12
+      start_period: 5s
+
+  # ------------------------------------- Réplica 2 do broker (perfil ha, opcional)
+  # Compartilha Redis (sessões), audit.jsonl (com flock entre processos) e a política.
+  # Web/MCP usam ADMIN_SOCKETS para round-robin/failover; o lb abaixo balanceia SOCKS/HTTP.
+  #   docker compose -f docker-compose.yml -f docker-compose.artex.yml --profile vpn --profile mcp-http --profile ha up -d
+  #   ADMIN_SOCKETS=/run/egress/admin.sock,/run/egress/admin-2.sock no .env (para web/mcp)
+  broker-2:
+    build: *app-build
+    command: ["egress-broker"]
+    profiles: ["ha"]
+    restart: unless-stopped
+    environment:
+      <<: *broker-env
+      ADMIN_SOCKET: /run/egress/admin-2.sock
+      METRICS_PORT: "9110"
+    volumes:
+      - egress_run:/run/egress
+      - egress_logs:/var/log/egress
+      - ./policy:/etc/egress:rw
+      - ./configs/geoip:/etc/egress/geoip:ro
+      # rw: o dashboard (broker) gerencia proxies estáticos e perfis VPN (gw-N.* + profiles.json)
+      - ./configs/static_egress:/etc/egress/static_egress:rw
+      - ./configs/vpn/active:/etc/egress/vpn:rw
+    # sem portas publicadas no host: SOCKS/HTTP saem pelo lb (perfil ha)
+    networks: [egress, edge]
+    read_only: true
+    tmpfs: [/tmp]
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    depends_on:
+      tor-core:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "python", "-c", "import socket; s=socket.socket(socket.AF_UNIX); s.settimeout(2); s.connect('/run/egress/admin-2.sock')"]
+      interval: 10s
+      timeout: 3s
+      retries: 12
+      start_period: 5s
+
+  # ---------------------------------- Load balancer TCP SOCKS5/HTTP (perfil ha)
+  # Publica 127.0.0.1:${LB_SOCKS_PORT:-1081} / ${LB_HTTP_PORT:-8081} e encaminha para broker/broker-2.
+  # Health-check ativo via /api/health nos sockets admin; conexões novas vão para réplicas saudáveis.
+  lb:
+    build: *app-build
+    command: ["egress-lb"]
+    profiles: ["ha"]
+    restart: unless-stopped
+    environment:
+      LB_SOCKS_BACKENDS: ${LB_SOCKS_BACKENDS:-broker:1080,broker-2:1080}
+      LB_HTTP_BACKENDS: ${LB_HTTP_BACKENDS:-broker:8080,broker-2:8080}
+      LB_ADMIN_SOCKETS: ${LB_ADMIN_SOCKETS:-/run/egress/admin.sock,/run/egress/admin-2.sock}
+      LB_SOCKS_LISTEN_PORT: "1080"
+      LB_HTTP_LISTEN_PORT: "8080"
+      LB_PROBE_INTERVAL_SECONDS: ${LB_PROBE_INTERVAL_SECONDS:-5}
+      LB_IDLE_TIMEOUT_SECONDS: ${LB_IDLE_TIMEOUT_SECONDS:-3600}
+    volumes:
+      - egress_run:/run/egress
+    ports:
+      - "127.0.0.1:${LB_SOCKS_PORT:-1081}:1080"
+      - "127.0.0.1:${LB_HTTP_PORT:-8081}:8080"
+    networks: [egress, edge]
+    read_only: true
+    tmpfs: [/tmp]
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    depends_on:
+      broker:
+        condition: service_started
+      broker-2:
+        condition: service_started
+      redis:
+        condition: service_healthy
+
+  # ------------------------------------------------------------ Web UI
+  web:
+    build: *app-build
+    command: ["egress-web"]
+    restart: unless-stopped
+    environment:
+      EGRESS_RUN_DIR: /run/egress
+      WEB_TOKEN: ${WEB_TOKEN:?defina WEB_TOKEN no .env (copie .env.example)}
+      # Fase 3 (RBAC): tokens opcionais de operator e viewer (vazio = papel desabilitado)
+      WEB_OPERATOR_TOKEN: ${WEB_OPERATOR_TOKEN:-}
+      WEB_VIEWER_TOKEN: ${WEB_VIEWER_TOKEN:-}
+      WEB_PORT: "8088"
+      # Pool de réplicas admin: com ADMIN_SOCKETS=admin.sock,admin-2.sock usa round-robin/failover
+      ADMIN_SOCKETS: ${ADMIN_SOCKETS:-}
+      ADMIN_SOCKET: ${ADMIN_SOCKET:-/run/egress/admin.sock}
+      ADMIN_POOL_PROBE_SECONDS: ${ADMIN_POOL_PROBE_SECONDS:-5}
+    volumes:
+      - egress_run:/run/egress
+    ports:
+      - "127.0.0.1:${WEB_PORT:-8088}:8088"
+    networks: [egress, edge]
+    read_only: true
+    tmpfs: [/tmp]
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    depends_on:
+      broker:
+        condition: service_started
+
+  # ----------------------------------------------------------------- MCP
+  # stdio:  docker compose run --rm -i --no-deps mcp
+  # HTTP :  docker compose run --rm -d --name egress-mcp-http -p 127.0.0.1:8765:8765 \
+  #           -e MCP_TRANSPORT=http mcp      (endpoint http://127.0.0.1:8765/mcp)
+  mcp:
+    build: *app-build
+    command: ["egress-mcp"]
+    restart: "no"
+    stdin_open: true
+    environment:
+      EGRESS_RUN_DIR: /run/egress
+      MCP_TRANSPORT: stdio
+      MCP_HOST: 0.0.0.0
+      MCP_PORT: "8765"
+      ADMIN_SOCKETS: ${ADMIN_SOCKETS:-}
+      ADMIN_SOCKET: ${ADMIN_SOCKET:-/run/egress/admin.sock}
+      ADMIN_POOL_PROBE_SECONDS: ${ADMIN_POOL_PROBE_SECONDS:-5}
+    volumes:
+      - egress_run:/run/egress
+    networks: [egress, edge]
+    read_only: true
+    tmpfs: [/tmp]
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+
+  # ------------------------------------------- MCP em HTTP (ex.: ARTEX)
+  # Clientes que não falam stdio (ARTEX, etc.): Streamable HTTP em /mcp.
+  #   docker compose --profile mcp-http up -d mcp-http
+  #   host: http://127.0.0.1:8765/mcp
+  #   rede Docker do ARTEX (recomendado): docker network connect --alias egress-mcp \
+  #     <rede-do-artex> egress-mcp-http-1  ->  http://egress-mcp:8765/mcp
+  # Se MCP_AUTH_TOKEN estiver definido no .env, exige Authorization: Bearer <token>.
+  mcp-http:
+    build: *app-build
+    command: ["egress-mcp"]
+    profiles: ["mcp-http"]
+    restart: unless-stopped
+    environment:
+      EGRESS_RUN_DIR: /run/egress
+      MCP_TRANSPORT: http
+      MCP_HOST: 0.0.0.0
+      MCP_PORT: "8765"
+      MCP_AUTH_TOKEN: ${MCP_AUTH_TOKEN:-}
+      MCP_AGENTS_FILE: ${MCP_AGENTS_FILE:-/run/egress/mcp_agents.json}
+      MCP_APPROVAL_WAIT_SECONDS: ${MCP_APPROVAL_WAIT_SECONDS:-120}
+      ADMIN_SOCKETS: ${ADMIN_SOCKETS:-}
+      ADMIN_SOCKET: ${ADMIN_SOCKET:-/run/egress/admin.sock}
+      ADMIN_POOL_PROBE_SECONDS: ${ADMIN_POOL_PROBE_SECONDS:-5}
+    volumes:
+      - egress_run:/run/egress
+    ports:
+      - "127.0.0.1:${MCP_PORT:-8765}:8765"
+    networks: [egress, edge]
+    read_only: true
+    tmpfs: [/tmp]
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+
+  # ---------------------------------------------------- Plano L3 (opcional)
+  # Ative com --profile vpn depois de gerar configs/vpn/active/gw-N.ovpn + .auth
+  # Ex.: docker compose --profile vpn up -d gw-1 toolbox-1
+  gw-1:
+    build:
+      context: .
+      dockerfile: images/gateway/Dockerfile
+    command: ["egress-gateway"]
+    profiles: ["vpn"]
+    restart: unless-stopped
+    cap_add: [NET_ADMIN]
+    devices:
+      - /dev/net/tun:/dev/net/tun
+    environment:
+      GATEWAY_NAME: gw-1
+      GATEWAY_SLOT: "1"
+      # auto: usa gw-1.wg.conf (WireGuard direto) se existir, senão gw-1.ovpn (OpenVPN via Tor)
+      GATEWAY_MODE: ${GATEWAY_MODE:-auto}
+      TOR_SOCKS_HOST: tor-core
+      TOR_SOCKS_PORT: "9050"
+      EGRESS_RUN_DIR: /run/egress
+      VPN_DIR: /etc/egress/vpn
+      LOG_LEVEL: INFO
+    volumes:
+      - egress_run:/run/egress
+      - ./configs/vpn/active:/etc/egress/vpn:ro
+    # egress (interna: tor-core/toolbox) + edge (saída direta p/ WireGuard; bloqueada pelo kill switch)
+    networks: [egress, edge]
+    depends_on:
+      tor-core:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "egress-gateway-health"]
+      interval: 15s
+      timeout: 5s
+      retries: 3
+      start_period: 40s
+
+  toolbox-1:
+    build:
+      context: .
+      dockerfile: images/toolbox/Dockerfile
+    command: ["egress-toolbox-agent"]
+    profiles: ["vpn"]
+    restart: unless-stopped
+    network_mode: "service:gw-1"
+    depends_on:
+      - gw-1
+    environment:
+      TOOLBOX_SLOT: "1"
+      EGRESS_RUN_DIR: /run/egress
+      TOOLBOX_ALLOWED_BINS: ${TOOLBOX_ALLOWED_BINS:-nmap,curl,ping,dig,host,nslookup,nc,openssl,whois,traceroute,jq}
+    volumes:
+      - egress_run:/run/egress
+    tmpfs: [/tmp]
+    cap_drop: [ALL]
+    # NET_RAW: raw sockets p/ nmap/ping dentro do netns do gateway; DAC_OVERRIDE: escrever socket e /etc/resolv.conf
+    cap_add: [NET_RAW, DAC_OVERRIDE]
+    security_opt: ["no-new-privileges:true"]
+
+  gw-2:
+    build:
+      context: .
+      dockerfile: images/gateway/Dockerfile
+    command: ["egress-gateway"]
+    profiles: ["vpn"]
+    restart: unless-stopped
+    cap_add: [NET_ADMIN]
+    devices:
+      - /dev/net/tun:/dev/net/tun
+    environment:
+      GATEWAY_NAME: gw-2
+      GATEWAY_SLOT: "2"
+      # auto: usa gw-2.wg.conf (WireGuard direto) se existir, senão gw-2.ovpn (OpenVPN via Tor)
+      GATEWAY_MODE: ${GATEWAY_MODE:-auto}
+      TOR_SOCKS_HOST: tor-core
+      TOR_SOCKS_PORT: "9050"
+      EGRESS_RUN_DIR: /run/egress
+      VPN_DIR: /etc/egress/vpn
+      LOG_LEVEL: INFO
+    volumes:
+      - egress_run:/run/egress
+      - ./configs/vpn/active:/etc/egress/vpn:ro
+    # egress (interna: tor-core/toolbox) + edge (saída direta p/ WireGuard; bloqueada pelo kill switch)
+    networks: [egress, edge]
+    depends_on:
+      tor-core:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "egress-gateway-health"]
+      interval: 15s
+      timeout: 5s
+      retries: 3
+      start_period: 40s
+
+  toolbox-2:
+    build:
+      context: .
+      dockerfile: images/toolbox/Dockerfile
+    command: ["egress-toolbox-agent"]
+    profiles: ["vpn"]
+    restart: unless-stopped
+    network_mode: "service:gw-2"
+    depends_on:
+      - gw-2
+    environment:
+      TOOLBOX_SLOT: "2"
+      EGRESS_RUN_DIR: /run/egress
+      TOOLBOX_ALLOWED_BINS: ${TOOLBOX_ALLOWED_BINS:-nmap,curl,ping,dig,host,nslookup,nc,openssl,whois,traceroute,jq}
+    volumes:
+      - egress_run:/run/egress
+    tmpfs: [/tmp]
+    cap_drop: [ALL]
+    # NET_RAW: raw sockets p/ nmap/ping dentro do netns do gateway; DAC_OVERRIDE: escrever socket e /etc/resolv.conf
+    cap_add: [NET_RAW, DAC_OVERRIDE]
+    security_opt: ["no-new-privileges:true"]
+
+  # --------------------------------------------- Slots extras de gateway L3 (perfil gw-extra)
+  # Para escalar além de gw-1/gw-2: docker compose --profile gw-extra up -d gw-3 toolbox-3
+  # e defina GATEWAY_SLOTS=1,2,3,4 no .env (perfis VPN são aplicados pelo dashboard por gateway).
+  gw-3:
+    build:
+      context: .
+      dockerfile: images/gateway/Dockerfile
+    command: ["egress-gateway"]
+    profiles: ["gw-extra"]
+    restart: unless-stopped
+    cap_add: [NET_ADMIN]
+    devices:
+      - /dev/net/tun:/dev/net/tun
+    environment:
+      GATEWAY_NAME: gw-3
+      GATEWAY_SLOT: "3"
+      GATEWAY_MODE: ${GATEWAY_MODE:-auto}
+      TOR_SOCKS_HOST: tor-core
+      TOR_SOCKS_PORT: "9050"
+      EGRESS_RUN_DIR: /run/egress
+      VPN_DIR: /etc/egress/vpn
+      LOG_LEVEL: INFO
+    volumes:
+      - egress_run:/run/egress
+      - ./configs/vpn/active:/etc/egress/vpn:ro
+    networks: [egress, edge]
+    depends_on:
+      tor-core:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "egress-gateway-health"]
+      interval: 15s
+      timeout: 5s
+      retries: 3
+      start_period: 40s
+
+  toolbox-3:
+    build:
+      context: .
+      dockerfile: images/toolbox/Dockerfile
+    command: ["egress-toolbox-agent"]
+    profiles: ["gw-extra"]
+    restart: unless-stopped
+    network_mode: "service:gw-3"
+    depends_on:
+      - gw-3
+    environment:
+      TOOLBOX_SLOT: "3"
+      EGRESS_RUN_DIR: /run/egress
+      TOOLBOX_ALLOWED_BINS: ${TOOLBOX_ALLOWED_BINS:-nmap,curl,ping,dig,host,nslookup,nc,openssl,whois,traceroute,jq}
+    volumes:
+      - egress_run:/run/egress
+    tmpfs: [/tmp]
+    cap_drop: [ALL]
+    cap_add: [NET_RAW, DAC_OVERRIDE]
+    security_opt: ["no-new-privileges:true"]
+
+  gw-4:
+    build:
+      context: .
+      dockerfile: images/gateway/Dockerfile
+    command: ["egress-gateway"]
+    profiles: ["gw-extra"]
+    restart: unless-stopped
+    cap_add: [NET_ADMIN]
+    devices:
+      - /dev/net/tun:/dev/net/tun
+    environment:
+      GATEWAY_NAME: gw-4
+      GATEWAY_SLOT: "4"
+      GATEWAY_MODE: ${GATEWAY_MODE:-auto}
+      TOR_SOCKS_HOST: tor-core
+      TOR_SOCKS_PORT: "9050"
+      EGRESS_RUN_DIR: /run/egress
+      VPN_DIR: /etc/egress/vpn
+      LOG_LEVEL: INFO
+    volumes:
+      - egress_run:/run/egress
+      - ./configs/vpn/active:/etc/egress/vpn:ro
+    networks: [egress, edge]
+    depends_on:
+      tor-core:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "egress-gateway-health"]
+      interval: 15s
+      timeout: 5s
+      retries: 3
+      start_period: 40s
+
+  toolbox-4:
+    build:
+      context: .
+      dockerfile: images/toolbox/Dockerfile
+    command: ["egress-toolbox-agent"]
+    profiles: ["gw-extra"]
+    restart: unless-stopped
+    network_mode: "service:gw-4"
+    depends_on:
+      - gw-4
+    environment:
+      TOOLBOX_SLOT: "4"
+      EGRESS_RUN_DIR: /run/egress
+      TOOLBOX_ALLOWED_BINS: ${TOOLBOX_ALLOWED_BINS:-nmap,curl,ping,dig,host,nslookup,nc,openssl,whois,traceroute,jq}
+    volumes:
+      - egress_run:/run/egress
+    tmpfs: [/tmp]
+    cap_drop: [ALL]
+    cap_add: [NET_RAW, DAC_OVERRIDE]
+    security_opt: ["no-new-privileges:true"]
+
+volumes:
+  egress_run:
+  egress_logs:
+
+networks:
+  # rede interna: gateways/toolboxes NÃO têm rota direta para a internet (só via tor-core/tun0)
+  egress:
+    internal: true
+  # rede com saída: usada pelo tor-core (rede Tor) e, apenas para publicar portas em
+  # 127.0.0.1, por broker/web/mcp. O Docker não publica portas de containers que só
+  # estão em redes internal; o código desses serviços não abre conexões diretas à internet.
+  edge: {}

@@ -1,0 +1,39 @@
+# Override opcional para integrar o egress ao ARTEX (https://www.artex.sh).
+#
+# Uso (sempre com os dois arquivos):
+#   docker compose -f docker-compose.yml -f docker-compose.artex.yml \
+#     --profile mcp-http up -d --build
+#
+# O que faz:
+#   - conecta o broker e o MCP HTTP à rede Docker do ARTEX (padrão: artex-global_default);
+#   - cria os aliases estáveis na rede do ARTEX:
+#       egress-mcp     -> mcp-http:8765   (URL do MCP: http://egress-mcp:8765/mcp)
+#       egress-broker  -> broker:1080/8080 (SOCKS5/HTTP para shells dos workers do ARTEX)
+#
+# Descubra a rede do ARTEX com:
+#   docker inspect artex-global-artex-1 \
+#     --format '{{range $k,$v := .NetworkSettings.Networks}}{{$k}}{{end}}'
+# Se for diferente, defina ARTEX_NETWORK no .env ou no ambiente.
+#
+# Requer que a rede já exista (ARTEX no ar). Se o ARTEX roda fora do Docker (binário no host),
+# NÃO precisa deste override: use http://127.0.0.1:8765/mcp no MCP e 127.0.0.1:1080/18080 no proxy.
+
+services:
+  broker:
+    networks:
+      egress: {}
+      edge: {}
+      artex:
+        aliases: [egress-broker]
+
+  mcp-http:
+    networks:
+      egress: {}
+      edge: {}
+      artex:
+        aliases: [egress-mcp]
+
+networks:
+  artex:
+    name: ${ARTEX_NETWORK:-artex-global_default}
+    external: true

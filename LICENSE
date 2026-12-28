@@ -1,0 +1,149 @@
+VExShade Non-Commercial License 1.0 (VxNCL-1.0)
+
+Copyright (c) 2026 TrueHacking ("Copyright Holder"). All rights reserved.
+
+This license applies to VExShade (the "Software"), including its source code,
+object code, documentation, templates, visual assets, logos and related files
+in this repository, except for third-party components which remain under their
+own licenses (see Section 10).
+
+This is a source-available license. It is NOT an OSI-approved open source
+license, because commercial use is reserved to the Copyright Holder.
+
+By using, copying, modifying or distributing the Software, you agree to the
+terms of this license. If you do not agree, you may not use the Software.
+
+1. GRANT OF NON-COMMERCIAL LICENSE
+
+Subject to the terms and conditions of this license, the Copyright Holder
+grants you a worldwide, royalty-free, non-exclusive, non-transferable and
+revocable license to:
+
+  (a) use, run and execute the Software;
+  (b) copy, modify and create derivative works of the Software;
+  (c) distribute copies of the Software and derivative works, in source or
+      object form,
+
+solely for Non-Commercial Purposes (as defined in Section 2).
+
+Any distribution of the Software or of a derivative work must include this
+license and the copyright notice above, and derivative works must be licensed
+under the same terms as this license. You may not impose additional
+restrictions on the rights granted here.
+
+2. NON-COMMERCIAL PURPOSES
+
+"Non-Commercial Purposes" means personal use, academic study and research,
+hobby projects, evaluation, testing and experimentation, and use by
+non-profit or educational institutions, in each case that is not directed
+toward or intended for commercial advantage or monetary compensation.
+
+Without limitation, Non-Commercial Purposes DO NOT include, and this license
+does NOT grant any right to:
+
+  (a) use the Software by or on behalf of any company, business or other
+      organization for its business operations, internal business purposes,
+      commercial advantage or financial gain;
+  (b) use the Software to provide paid or monetized services to third parties,
+      including commercial penetration testing, security consulting, managed
+      security services, incident response for clients, training for profit
+      or freelance work;
+  (c) offer the Software or any derivative work as a paid, ad-supported or
+      commercially monetized product, hosted service, SaaS, managed service
+      or part of a commercial product or platform;
+  (d) resell, sublicense, rent, lease or otherwise commercially exploit the
+      Software or derivative works;
+  (e) use the Software in connection with any commercial engagement, even if
+      the Software itself is not directly sold or billed.
+
+Whether a use is commercial depends on the purpose and nature of the use, not
+only on the type of entity involved. If you are unsure, you must obtain a
+commercial license before using the Software.
+
+3. COMMERCIAL USE RESERVED TO THE COPYRIGHT HOLDER
+
+The Copyright Holder is the sole party entitled to use the Software for
+Commercial Purposes and to grant commercial licenses. No commercial rights of
+any kind are granted under this license, whether by implication, estoppel or
+otherwise. Only a separate written commercial license signed or issued by the
+Copyright Holder grants commercial rights. See COMMERCIAL.md for how to
+request one.
+
+4. TRADEMARKS AND BRANDING
+
+This license does not grant any right to use the "VExShade" or "TrueHacking"
+names, logos or trademarks, except for factual, non-misleading attribution
+(for example, retaining copyright notices and stating that a derivative work
+is based on VExShade) and as required to comply with Section 1.
+
+5. CONTRIBUTIONS
+
+If you submit a contribution (for example, a pull request, patch or code
+suggestion) to the Software, you license that contribution to the Copyright
+Holder under the terms of this license and grant the Copyright Holder a
+perpetual, worldwide, royalty-free, non-exclusive, irrevocable right to use,
+reproduce, modify, distribute and sublicense the contribution, including the
+right to offer it under commercial licenses. You represent that you have the
+right to grant this license. Do not submit contributions you did not create
+or are not authorized to license.
+
+6. TERMINATION
+
+This license and all rights granted under it terminate automatically and
+without notice if you breach any of its terms. Upon termination you must
+immediately stop using the Software, delete or destroy all copies of the
+Software and derivative works in your possession or control, and stop
+distributing them. Sections 3, 4, 5, 7, 8, 9 and 10 survive termination.
+
+7. NO WARRANTY
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE, TITLE AND NON-INFRINGEMENT. THE COPYRIGHT
+HOLDER DOES NOT WARRANT THAT THE SOFTWARE WILL BE ERROR-FREE, UNINTERRUPTED,
+SECURE OR SUITABLE FOR ANY PARTICULAR PURPOSE. YOU BEAR ALL RISKS ARISING FROM
+YOUR USE OF THE SOFTWARE.
+
+8. LIMITATION OF LIABILITY
+
+TO THE MAXIMUM EXTENT PERMITTED BY APPLICABLE LAW, IN NO EVENT SHALL THE
+COPYRIGHT HOLDER OR CONTRIBUTORS BE LIABLE FOR ANY INDIRECT, INCIDENTAL,
+SPECIAL, CONSEQUENTIAL, EXEMPLARY OR PUNITIVE DAMAGES, OR FOR ANY LOSS OF
+PROFITS, REVENUE, DATA, GOODWILL OR BUSINESS OPPORTUNITY, ARISING OUT OF OR
+IN CONNECTION WITH THE SOFTWARE OR THIS LICENSE, EVEN IF ADVISED OF THE
+POSSIBILITY OF SUCH DAMAGES. WHERE LIABILITY CANNOT BE EXCLUDED, IT IS LIMITED
+TO THE AMOUNT PAID BY YOU FOR THE SOFTWARE (WHICH IS ZERO FOR NON-COMMERCIAL
+USE).
+
+9. AUTHORIZED USE AND COMPLIANCE
+
+The Software is intended exclusively for lawful, authorized security testing,
+research and education. You are solely responsible for ensuring that your use
+complies with all applicable laws, regulations, contracts, third-party terms
+of service (including VPN, proxy and network providers) and that you have
+written authorization for every target you test. The Copyright Holder is not
+responsible for any misuse of the Software. Nothing in this license grants
+permission to access, scan or attack any system without authorization.
+
+10. THIRD-PARTY COMPONENTS
+
+The Software relies on and/or is distributed alongside third-party components
+(such as Tor, WireGuard, OpenVPN, Python packages, Alpine/Debian packages and
+other tools) that are governed by their own licenses. This license does not
+alter or restrict the terms of those third-party licenses. Third-party
+components embedded in or combined with the Software remain subject to their
+respective licenses.
+
+11. MISCELLANEOUS
+
+This license is the entire agreement between you and the Copyright Holder
+regarding the Software and supersedes any prior or contemporaneous
+understandings on that subject. If any provision is held unenforceable, the
+remaining provisions remain in full force and effect. A waiver of any breach
+is not a waiver of any other breach. You may not assign this license without
+the prior written consent of the Copyright Holder. The Copyright Holder may
+offer the Software under different terms (including commercial licenses) at
+its sole discretion.
+
+Commercial licensing requests: see COMMERCIAL.md or contact the Copyright
+Holder through the official channels of the repository.

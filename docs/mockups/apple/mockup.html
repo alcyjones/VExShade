@@ -1,0 +1,195 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>VExShade — Apple-style mockups</title>
+<style>
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
+  body { width: 1200px; height: 780px; overflow: hidden; font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Instrument Sans", Inter, system-ui, sans-serif; -webkit-font-smoothing: antialiased; color: var(--text); background: var(--page); }
+  .app { display: grid; grid-template-columns: 224px 1fr; height: 780px; }
+  .side { background: var(--side); border-right: 1px solid var(--line); padding: 22px 14px 16px; display: flex; flex-direction: column; gap: 18px; position: relative; }
+  .brand { display: flex; align-items: center; gap: 8px; padding: 0 8px 4px; }
+  .brand img { width: 30px; height: 30px; object-fit: contain; }
+  .word { font-size: 19px; font-weight: 650; letter-spacing: -.02em; color: var(--text); }
+  .word span { color: var(--muted2); font-weight: 500; }
+  .nav { display: flex; flex-direction: column; gap: 2px; }
+  .nv { display: flex; align-items: center; gap: 10px; height: 34px; padding: 0 10px; border-radius: 8px; font-size: 13.5px; font-weight: 500; color: var(--muted); position: relative; }
+  .nv .ic { width: 17px; text-align: center; font-size: 13px; opacity: .85; }
+  .nv.on { color: var(--text); background: var(--navOn); }
+  .nv.on::before { content: ""; position: absolute; left: 0; top: 9px; bottom: 9px; width: 2.5px; border-radius: 2px; background: var(--orangeMark); }
+  .nv .cnt { margin-left: auto; font-size: 11px; color: var(--muted); font-variant-numeric: tabular-nums; }
+  .side-foot { margin-top: auto; padding: 10px 8px 0; border-top: 1px solid var(--line); display: flex; flex-direction: column; gap: 9px; }
+  .role { display: flex; align-items: center; gap: 8px; font-size: 12px; color: var(--muted); }
+  .avatar { width: 24px; height: 24px; border-radius: 50%; background: var(--avatar); display: inline-flex; align-items: center; justify-content: center; font-size: 10px; font-weight: 600; color: var(--text); }
+  .ver { font-size: 11px; color: var(--muted2); padding-left: 2px; letter-spacing: .01em; }
+  .main { min-width: 0; display: flex; flex-direction: column; background: var(--page); position: relative; }
+  .top { height: 64px; padding: 0 26px; display: flex; align-items: center; justify-content: space-between; border-bottom: 1px solid var(--line); background: var(--top); position: relative; z-index: 2; }
+  .ptitle { font-size: 17px; font-weight: 650; letter-spacing: -.015em; }
+  .psub { font-size: 11.5px; color: var(--muted); margin-top: 2px; }
+  .top-r { display: flex; align-items: center; gap: 8px; }
+  .status { display: inline-flex; align-items: center; gap: 6px; height: 26px; padding: 0 10px; border-radius: 999px; background: var(--pill); border: 1px solid var(--line); font-size: 11.5px; color: var(--text2); }
+  .dot { width: 6px; height: 6px; border-radius: 50%; background: var(--okDot); display: inline-block; }
+  .dot.warn { background: var(--warnDot); } .dot.off { background: var(--muted2); } .dot.bad { background: var(--badDot); }
+  .cta { display: inline-flex; align-items: center; justify-content: center; height: 32px; padding: 0 14px; border-radius: 9px; font-size: 12.5px; font-weight: 600; background: var(--ctaBg); color: var(--ctaFg); border: 1px solid var(--ctaBorder); white-space: nowrap; }
+  .cta.orange { background: var(--orange); color: #1c0c02; border-color: transparent; }
+  .content { padding: 22px 26px; display: flex; flex-direction: column; gap: 16px; overflow: hidden; }
+  .kpis { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
+  .kpi { background: var(--card); border: 1px solid var(--line); border-radius: var(--rCard); padding: 13px 15px 14px; min-width: 0; box-shadow: var(--cardShadow); }
+  .k { font-size: 11.5px; color: var(--muted); font-weight: 500; letter-spacing: .005em; }
+  .v { font-size: 27px; font-weight: 650; letter-spacing: -.035em; margin-top: 5px; line-height: 1.05; font-variant-numeric: tabular-nums; }
+  .s { font-size: 11px; color: var(--muted2); margin-top: 5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .kpi.hl .v { color: var(--orange); }
+  .row2 { display: grid; grid-template-columns: 1.55fr 1fr; gap: 14px; min-height: 0; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: var(--rCard); box-shadow: var(--cardShadow); padding: 15px 16px; min-width: 0; }
+  .card-h { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; }
+  .card-h h3 { margin: 0; font-size: 13px; font-weight: 600; letter-spacing: -.01em; }
+  .seg { display: inline-flex; background: var(--segBg); padding: 2px; border-radius: 8px; gap: 2px; }
+  .seg span { font-size: 11px; padding: 3px 9px; border-radius: 6px; color: var(--muted); }
+  .seg span.on { background: var(--segOn); color: var(--text); box-shadow: var(--segShadow); font-weight: 550; }
+  .chart { height: 152px; display: flex; align-items: flex-end; gap: 9px; border-bottom: 1px solid var(--line); padding: 4px 2px 0; }
+  .col { flex: 1; display: flex; flex-direction: column-reverse; gap: 2px; height: 100%; justify-content: flex-start; }
+  .bar { border-radius: 3px 3px 1px 1px; }
+  .bar.a { background: var(--barA); } .bar.b { background: var(--barB); } .bar.c { background: var(--barC); }
+  .xlabels { display: flex; justify-content: space-between; color: var(--muted2); font-size: 10px; padding-top: 6px; }
+  .legend { display: flex; gap: 14px; margin-top: 10px; font-size: 11px; color: var(--muted); }
+  .lg { display: inline-flex; align-items: center; gap: 6px; }
+  .sw { width: 8px; height: 8px; border-radius: 2px; display: inline-block; }
+  .health { display: flex; flex-direction: column; gap: 0; }
+  .hrow { display: flex; align-items: center; gap: 10px; padding: 10px 2px; border-bottom: 1px solid var(--line); font-size: 12.5px; }
+  .hrow:last-child { border-bottom: 0; padding-bottom: 2px; }
+  .hrow .nm { font-weight: 550; }
+  .hrow .mt { color: var(--muted); font-size: 11.5px; margin-left: auto; font-variant-numeric: tabular-nums; }
+  .hrow .tag { font-size: 10.5px; color: var(--muted); border: 1px solid var(--line); border-radius: 6px; padding: 2px 6px; background: var(--pill); }
+  .table { width: 100%; border-collapse: collapse; font-size: 12px; }
+  .table th { text-align: left; font-weight: 500; font-size: 10.5px; color: var(--muted2); text-transform: uppercase; letter-spacing: .05em; padding: 0 8px 8px; border-bottom: 1px solid var(--line); }
+  .table td { padding: 10px 8px; border-bottom: 1px solid var(--line); color: var(--text2); vertical-align: middle; }
+  .table tr:last-child td { border-bottom: 0; }
+  .mono { font-family: ui-monospace, "SF Mono", Menlo, monospace; font-size: 11.5px; font-variant-numeric: tabular-nums; }
+  .badge { display: inline-flex; align-items: center; gap: 5px; font-size: 10.5px; padding: 2px 7px; border-radius: 6px; border: 1px solid var(--line); background: var(--pill); color: var(--text2); }
+  .badge .dot { width: 5px; height: 5px; }
+  .muted { color: var(--muted); }
+  .footnote { font-size: 10.5px; color: var(--muted2); }
+
+  /* ============ OPTION 1 · Graphite Pro ============ */
+  .o1 { --page: #111214; --side: #16181b; --top: rgba(17,18,20,.86); --card: #1c1e22; --pill: #202328; --segBg: #15171a; --segOn: #2b2e34; --segShadow: none; --navOn: rgba(255,255,255,.075); --line: #2b2f36; --text: #f5f5f7; --text2: #d8dbe0; --muted: #a1a6ae; --muted2: #70767f; --avatar: #2c3036; --rCard: 14px; --rCard2: 14px; --cardShadow: 0 1px 0 rgba(255,255,255,.035); --orange: #f96a02; --orangeMark: #f96a02; --ctaBg: #f96a02; --ctaFg: #1a0c02; --ctaBorder: transparent; --okDot: #30d158; --warnDot: #ffd60a; --badDot: #ff453a; --barA: #8e939b; --barB: #f5f5f7; --barC: #4e545d; }
+  .o1.light { --page: #f5f5f7; --side: #fafafc; --top: rgba(245,245,247,.88); --card: #ffffff; --pill: #f2f2f4; --segBg: #e9e9ed; --segOn: #ffffff; --segShadow: 0 1px 3px rgba(0,0,0,.1); --navOn: rgba(0,0,0,.055); --line: #e3e4e8; --text: #1d1d1f; --text2: #35363a; --muted: #6e6e73; --muted2: #8e8e93; --avatar: #e3e4e8; --cardShadow: 0 1px 2px rgba(0,0,0,.04); --orange: #f96a02; --orangeMark: #f96a02; --ctaBg: #f96a02; --ctaFg: #1a0c02; --ctaBorder: transparent; --okDot: #28a745; --warnDot: #b98900; --badDot: #d70015; --barA: #86868b; --barB: #1d1d1f; --barC: #c7c7cc; }
+
+  /* ============ OPTION 2 · Graphite Glass ============ */
+  .o2 { --page: #0c0d0f; --side: rgba(18,20,24,.72); --top: rgba(14,16,19,.62); --card: rgba(255,255,255,.055); --pill: rgba(255,255,255,.07); --segBg: rgba(255,255,255,.055); --segOn: rgba(255,255,255,.14); --segShadow: 0 1px 4px rgba(0,0,0,.25); --navOn: rgba(255,255,255,.09); --line: rgba(255,255,255,.1); --text: #f5f5f7; --text2: #e3e5e9; --muted: #a7acb4; --muted2: #767c85; --avatar: rgba(255,255,255,.14); --rCard: 20px; --cardShadow: inset 0 1px 0 rgba(255,255,255,.09), 0 18px 40px -26px rgba(0,0,0,.8); --orange: #f96a02; --orangeMark: #f96a02; --ctaBg: #f96a02; --ctaFg: #1a0c02; --ctaBorder: transparent; --okDot: #30d158; --warnDot: #ffd60a; --badDot: #ff453a; --barA: #9da3ac; --barB: #f5f5f7; --barC: #555c66; }
+  .app.o2 { background: radial-gradient(900px 500px at 78% -10%, rgba(255,255,255,.06), transparent 65%), linear-gradient(160deg, #0a0b0d 0%, #14171b 55%, #0d0f12 100%); }
+  .o2 .side { background: rgba(18,20,24,.62); backdrop-filter: blur(24px); }
+  .o2 .top { backdrop-filter: blur(22px); }
+  .o2 .card, .o2 .kpi { backdrop-filter: blur(18px); }
+  .o2 .cta { border-radius: 999px; padding: 0 16px; }
+  .o2 .nv { border-radius: 10px; }
+  .o2 .status { backdrop-filter: blur(12px); }
+  .o2 .live-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--orange); display: inline-block; box-shadow: 0 0 0 3px rgba(249,106,2,.16); }
+  .o2.light { --page: #eceef1; --side: rgba(247,248,250,.68); --top: rgba(255,255,255,.68); --card: rgba(255,255,255,.7); --pill: rgba(255,255,255,.62); --segBg: rgba(120,125,135,.14); --segOn: rgba(255,255,255,.95); --segShadow: 0 1px 3px rgba(0,0,0,.12); --navOn: rgba(255,255,255,.72); --line: rgba(60,65,75,.13); --text: #1d1d1f; --text2: #34353a; --muted: #6e6e73; --muted2: #8b8d93; --avatar: rgba(0,0,0,.07); --cardShadow: inset 0 1px 0 rgba(255,255,255,.9), 0 14px 36px -24px rgba(40,45,55,.28); --orange: #f96a02; --orangeMark: #f96a02; --ctaBg: #f96a02; --ctaFg: #1a0c02; --ctaBorder: transparent; --okDot: #28a745; --warnDot: #b98900; --badDot: #d70015; --barA: #8e9096; --barB: #1d1d1f; --barC: #c9ccd2; }
+  .app.o2.light { background: radial-gradient(900px 520px at 80% -12%, rgba(255,255,255,.95), transparent 60%), linear-gradient(160deg, #e7e9ed 0%, #f3f4f6 55%, #eceef1 100%); }
+  .o2.light .side { background: rgba(247,248,250,.66); }
+  .o2.light .top { background: rgba(255,255,255,.66); }
+  .o2.light .card, .o2.light .kpi { background: rgba(255,255,255,.7); }
+
+  /* ============ OPTION 3 · Space Black Pro ============ */
+  .o3 { --page: #0a0b0d; --side: #0e1013; --top: #0c0d10; --card: #121418; --pill: #15181c; --segBg: #0c0e11; --segOn: #22262c; --segShadow: none; --navOn: rgba(255,255,255,.055); --line: #20242a; --text: #f5f5f7; --text2: #d4d7dc; --muted: #92979f; --muted2: #646a72; --avatar: #22262c; --rCard: 8px; --cardShadow: none; --orange: #f96a02; --orangeMark: #f96a02; --ctaBg: #f5f5f7; --ctaFg: #0a0b0d; --ctaBorder: transparent; --okDot: #30d158; --warnDot: #ffd60a; --badDot: #ff453a; --barA: #6c727a; --barB: #e5e7eb; --barC: #363b42; }
+  .o3 .content { gap: 12px; padding-top: 18px; }
+  .o3 .kpis { gap: 0; border: 1px solid var(--line); border-radius: 8px; background: var(--card); }
+  .o3 .kpi { border: 0; border-right: 1px solid var(--line); border-radius: 0; background: transparent; box-shadow: none; padding: 12px 16px; }
+  .o3 .kpi:last-child { border-right: 0; }
+  .o3 .k { font-family: ui-monospace, "SF Mono", Menlo, monospace; font-size: 10px; text-transform: uppercase; letter-spacing: .07em; }
+  .o3 .v { font-size: 24px; letter-spacing: -.02em; margin-top: 4px; }
+  .o3 .card-h h3 { font-family: ui-monospace, "SF Mono", Menlo, monospace; font-size: 11px; text-transform: uppercase; letter-spacing: .06em; font-weight: 600; }
+  .o3 .cta { border-radius: 6px; }
+  .o3 .nv { border-radius: 6px; height: 32px; }
+  .o3 .nv.on::before { left: 0; top: 7px; bottom: 7px; width: 2px; }
+  .o3 .status { border-radius: 6px; height: 24px; font-family: ui-monospace, "SF Mono", Menlo, monospace; font-size: 10.5px; }
+  .o3 .word { letter-spacing: -.01em; }
+  .o3 .orange-line { height: 2px; width: 36px; background: var(--orange); border-radius: 2px; margin-top: 2px; }
+  .o3.light { --page: #e9eaed; --side: #f3f4f6; --top: #f3f4f6; --card: #ffffff; --pill: #eef0f3; --segBg: #e3e5e9; --segOn: #ffffff; --segShadow: 0 1px 2px rgba(0,0,0,.08); --navOn: rgba(0,0,0,.055); --line: #d8dbe0; --text: #111214; --text2: #2f3237; --muted: #666b73; --muted2: #8a8f96; --avatar: #e1e3e7; --orange: #f96a02; --orangeMark: #f96a02; --ctaBg: #111214; --ctaFg: #f5f5f7; --ctaBorder: transparent; --okDot: #28a745; --warnDot: #b98900; --badDot: #d70015; --barA: #8b9098; --barB: #16181b; --barC: #cfd2d7; }
+</style>
+</head>
+<body>
+<div id="root"></div>
+<script>
+const params = new URLSearchParams(location.search);
+const opt = params.get('option') || '1';
+const light = params.get('theme') === 'light';
+const root = document.getElementById('root');
+root.innerHTML = `
+<div class="app o${opt} ${light ? 'light' : ''}">
+  <aside class="side">
+    <div class="brand"><img src="../../../src/egress/web/static/vexshade-mark.png" alt=""><div class="word">VEx<span>Shade</span></div></div>
+    <nav class="nav">
+      <div class="nv on"><span class="ic">◈</span>Visão geral</div>
+      <div class="nv"><span class="ic">◔</span>Analytics</div>
+      <div class="nv"><span class="ic">▣</span>Relatório</div>
+      <div class="nv"><span class="ic">⇄</span>Sessões <span class="cnt">1</span></div>
+      <div class="nv"><span class="ic">◎</span>Escopo</div>
+      <div class="nv"><span class="ic">⇅</span>Conexões VPN</div>
+      <div class="nv"><span class="ic">⌘</span>Integrações</div>
+      <div class="nv"><span class="ic">▤</span>Auditoria</div>
+      <div class="nv"><span class="ic">▥</span>Documentação</div>
+    </nav>
+    <div class="side-foot">
+      <div class="role"><span class="avatar">AD</span><span>admin · sessão local</span></div>
+      <div class="ver">VExShade v0.1.0 · by TrueHacking</div>
+    </div>
+  </aside>
+  <main class="main">
+    <header class="top">
+      <div><div class="ptitle">Visão geral</div><div class="psub">status das saídas, escopo e atividade recente</div></div>
+      <div class="top-r">
+        <span class="status"><i class="dot"></i>broker online</span>
+        <span class="status"><i class="dot"></i>Tor ok</span>
+        <span class="status"><i class="dot"></i>L3 ativo</span>
+        ${opt === '2' ? '<span class="live-dot" title="tempo real"></span>' : ''}
+        <span class="cta ${opt === '1' || opt === '2' ? 'orange' : ''}">Nova sessão</span>
+      </div>
+    </header>
+    <div class="content">
+      <div class="kpis">
+        <div class="kpi ${opt === '1' ? 'hl' : ''}"><div class="k">Sessões ativas</div><div class="v">1</div><div class="s">proxy + l3 · expiram em 2h</div></div>
+        <div class="kpi"><div class="k">Conexões permitidas</div><div class="v">168</div><div class="s">168 via Tor · 0 bloqueadas</div></div>
+        <div class="kpi"><div class="k">Requisições HTTP</div><div class="v">12</div><div class="s">2xx/3xx: 50% · 4xx: 6</div></div>
+        <div class="kpi"><div class="k">Auto-rotações</div><div class="v">2</div><div class="s">burnlist + bloqueios</div></div>
+      </div>
+      <div class="row2">
+        <div class="card">
+          <div class="card-h"><h3>Tráfego por período</h3><div class="seg"><span>1h</span><span>6h</span><span class="on">24h</span><span>7d</span></div></div>
+          <div class="chart">
+            ${[34,56,42,68,52,80,64,92,58,76,88,96].map((h, i) => {
+              const b = Math.round(h * 0.28), c = (i % 4 === 0) ? 9 : 3;
+              return `<div class="col"><div class="bar a" style="height:${h}%"></div><div class="bar b" style="height:${b}%"></div><div class="bar c" style="height:${c}%"></div></div>`;
+            }).join('')}
+          </div>
+          <div class="xlabels"><span>27/12 15:00</span><span>27/12 21:00</span><span>28/12 03:00</span><span>28/12 09:00</span><span>28/12 15:00</span></div>
+          <div class="legend"><span class="lg"><i class="sw" style="background:var(--barA)"></i>conexões permitidas</span><span class="lg"><i class="sw" style="background:var(--barB)"></i>requisições HTTP</span><span class="lg"><i class="sw" style="background:var(--barC)"></i>negadas / erros</span></div>
+        </div>
+        <div class="card">
+          <div class="card-h"><h3>Saídas</h3><span class="footnote">3 disponíveis</span></div>
+          <div class="health">
+            <div class="hrow"><i class="dot"></i><span class="nm">Tor · proxy</span><span class="tag">TCP</span><span class="mt">ok</span></div>
+            <div class="hrow"><i class="dot"></i><span class="nm">WireGuard · gw-1</span><span class="tag">BR · São Paulo</span><span class="mt">19 ms</span></div>
+            <div class="hrow"><i class="dot"></i><span class="nm">WireGuard · gw-2</span><span class="tag">BR · São Paulo</span><span class="mt">24 ms</span></div>
+            <div class="hrow"><i class="dot off"></i><span class="nm">SOCKS5 estático</span><span class="tag">nenhum</span><span class="mt muted">—</span></div>
+          </div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-h"><h3>Sessões ativas</h3><span class="footnote">1 de 30 criadas · 29 encerradas</span></div>
+        <table class="table">
+          <thead><tr><th>sessão</th><th>saída</th><th>último exit observado</th><th>atividade</th><th>ações</th></tr></thead>
+          <tbody>
+            <tr><td class="mono">7e10ec45 <span class="muted">· fueltech-resume</span></td><td><span class="badge"><i class="dot"></i>proxy · Tor</span></td><td class="mono">192.42.116.63 <span class="muted">DE</span></td><td class="muted">há 1 min · expira em 1h 59m</td><td class="muted">detalhes · check · rotate</td></tr>
+            <tr><td class="mono">9a3f2c11 <span class="muted">· cliente-br</span></td><td><span class="badge"><i class="dot" style="background:var(--muted2)"></i>l3 · gw-2</span></td><td class="mono">181.214.10.7 <span class="muted">BR</span></td><td class="muted">há 4 min · expira em 1h 56m</td><td class="muted">detalhes · check · rotate</td></tr>
+            <tr><td class="mono">b41c9e02 <span class="muted">· vps-de</span></td><td><span class="badge"><i class="dot off"></i>proxy · VPS DE</span></td><td class="mono muted">— aguardando check</td><td class="muted">criada agora</td><td class="muted">detalhes · check · rotate</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </main>
+</div>`;
+</script>
+</body>
+</html>

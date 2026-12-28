@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>VExShade — mockup de paletas</title>
+<style>
+  * { box-sizing: border-box; }
+  :root { font-family: "Instrument Sans", "Inter", system-ui, -apple-system, "Segoe UI", sans-serif; }
+  body { margin: 0; padding: 28px; background: #18181b; color: #f2f1ee; }
+  h1 { margin: 0 0 4px; font-size: 22px; letter-spacing: -.02em; }
+  .sub { margin: 0 0 22px; color: #a1a1aa; font-size: 13px; }
+  .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 22px; }
+  .frame { border-radius: 16px; overflow: hidden; border: 1px solid #2c2c31; background: #0b0b0c; box-shadow: 0 30px 70px -40px rgba(0,0,0,.9); }
+  .frame-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 16px; border-bottom: 1px solid var(--border); background: color-mix(in srgb, var(--panel) 92%, transparent); }
+  .frame-head .name { font-weight: 700; font-size: 14px; }
+  .frame-head .tagline { color: var(--muted); font-size: 11.5px; margin-top: 2px; }
+  .badge { font-size: 10.5px; letter-spacing: .08em; text-transform: uppercase; color: var(--accent2); border: 1px solid color-mix(in srgb, var(--accent2) 50%, var(--border)); background: color-mix(in srgb, var(--accent2) 12%, var(--panel)); padding: 3px 8px; border-radius: 999px; white-space: nowrap; }
+  .app { display: grid; grid-template-columns: 154px 1fr; min-height: 390px; background-color: var(--bg); background-image: radial-gradient(var(--grid-dot) 1px, transparent 1px); background-size: 18px 18px; }
+  .side { border-right: 1px solid var(--border); background: var(--panel); padding: 14px 10px; display: flex; flex-direction: column; gap: 10px; }
+  .brand { display: flex; align-items: center; gap: 7px; font-family: "JetBrains Mono", ui-monospace, monospace; font-weight: 700; font-size: 14px; letter-spacing: .01em; }
+  .brand span { color: var(--accent); }
+  .tri { width: 0; height: 0; border-left: 11px solid transparent; border-right: 11px solid transparent; border-bottom: 19px solid var(--accent); position: relative; margin-right: 2px; }
+  .tri:after { content: ""; position: absolute; left: -5px; top: 7px; border-left: 5px solid transparent; border-right: 5px solid transparent; border-bottom: 9px solid var(--panel); }
+  .nav { display: flex; flex-direction: column; gap: 3px; margin-top: 6px; }
+  .navi { font-size: 11.5px; color: var(--muted); padding: 6px 8px; border-radius: 6px; border: 1px solid transparent; }
+  .navi.on { color: var(--text); background: color-mix(in srgb, var(--accent) 14%, var(--panel2)); border-color: color-mix(in srgb, var(--accent) 38%, var(--border)); }
+  .main { padding: 14px 16px; min-width: 0; }
+  .top { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; margin-bottom: 12px; }
+  .title { font-weight: 600; font-size: 15px; letter-spacing: -.01em; }
+  .title small { display: block; color: var(--muted); font-size: 10.5px; font-weight: 400; margin-top: 1px; }
+  .pills { display: flex; gap: 5px; flex-wrap: wrap; justify-content: flex-end; }
+  .pill { font-size: 10.5px; padding: 2px 8px; border-radius: 999px; border: 1px solid var(--border); background: var(--panel); color: var(--muted); white-space: nowrap; }
+  .pill.ok { color: var(--accent2); background: color-mix(in srgb, var(--accent2) 14%, var(--panel)); border-color: color-mix(in srgb, var(--accent2) 50%, var(--border)); }
+  .pill.bad { color: var(--bad); background: color-mix(in srgb, var(--bad) 14%, var(--panel)); border-color: color-mix(in srgb, var(--bad) 50%, var(--border)); }
+  .pill.warn { color: var(--warn); background: color-mix(in srgb, var(--warn) 14%, var(--panel)); border-color: color-mix(in srgb, var(--warn) 50%, var(--border)); }
+  .kpis { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-bottom: 10px; }
+  .kpi { background: var(--panel2); border: 1px solid var(--border); border-radius: 8px; padding: 8px 10px; }
+  .k { font-size: 9.5px; color: var(--muted); text-transform: uppercase; letter-spacing: .06em; }
+  .v { font-family: "JetBrains Mono", ui-monospace, monospace; font-size: 19px; font-weight: 700; margin-top: 2px; line-height: 1.1; }
+  .s { font-size: 10px; color: var(--muted); margin-top: 2px; }
+  .panel { background: var(--panel); border: 1px solid var(--border); border-radius: 9px; padding: 10px 12px; margin-bottom: 10px; }
+  .panel h3 { margin: 0 0 7px; font-size: 12px; font-weight: 600; }
+  .legend { display: flex; gap: 12px; font-size: 10px; color: var(--muted); margin-bottom: 6px; flex-wrap: wrap; }
+  .dot { display: inline-block; width: 8px; height: 8px; border-radius: 2px; margin-right: 4px; vertical-align: -1px; }
+  .chart { display: flex; align-items: flex-end; gap: 5px; height: 74px; border-bottom: 1px solid var(--border); padding: 0 2px 0; }
+  .bar { flex: 1; display: flex; flex-direction: column-reverse; gap: 1px; min-width: 8px; }
+  .bar i { display: block; border-radius: 2px 2px 0 0; }
+  .c-allow { background: var(--accent); } .c-ok { background: var(--accent2); } .c-warn { background: var(--warn); } .c-bad { background: var(--bad); }
+  .row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .row + .row { margin-top: 8px; }
+  .btn { font-size: 11px; padding: 6px 10px; border-radius: 6px; border: 1px solid var(--border); background: var(--panel); color: var(--text); font-weight: 500; }
+  .btn.primary { background: var(--accent); border-color: var(--accent); color: #0b0b0c; font-weight: 600; }
+  .btn.good { color: var(--accent2); border-color: color-mix(in srgb, var(--accent2) 55%, var(--border)); background: color-mix(in srgb, var(--accent2) 14%, var(--panel)); }
+  .btn.danger { color: var(--bad); border-color: color-mix(in srgb, var(--bad) 55%, var(--border)); background: color-mix(in srgb, var(--bad) 14%, var(--panel)); }
+  .tag { font-family: ui-monospace, monospace; font-size: 9.5px; padding: 1px 6px; border-radius: 5px; border: 1px solid var(--border); white-space: nowrap; }
+  .tag.tor { color: var(--accent); border-color: color-mix(in srgb, var(--accent) 45%, var(--border)); background: color-mix(in srgb, var(--accent) 12%, transparent); }
+  .tag.l3 { color: var(--l3, var(--accent2)); border-color: color-mix(in srgb, var(--l3, var(--accent2)) 45%, var(--border)); background: color-mix(in srgb, var(--l3, var(--accent2)) 12%, transparent); }
+  .swatches { display: flex; flex-wrap: wrap; gap: 6px; padding: 10px 14px 13px; background: var(--panel); border-top: 1px solid var(--border); }
+  .sw { display: flex; align-items: center; gap: 5px; font-size: 10px; color: var(--muted); font-family: ui-monospace, monospace; padding: 2px 6px 2px 4px; border: 1px solid var(--border); border-radius: 5px; }
+  .sw i { width: 12px; height: 12px; border-radius: 3px; border: 1px solid rgba(255,255,255,.15); display: inline-block; }
+  body.light { background: #e7e4dd; color: #15130f; }
+  body.light .sub { color: #5b544a; }
+  body.light .frame { border-color: #cfc8bc; box-shadow: 0 30px 70px -45px rgba(40,30,20,.45); }
+  /* ---- Paleta atual ---- */
+  .current { --bg:#0b0b0c; --panel:#121214; --panel2:#18181b; --border:#25252a; --border2:#303036; --text:#f2f1ee; --muted:#8e8e93; --accent:#f96a02; --accent2:#3ccf8e; --warn:#e9c46a; --bad:#ff6b61; --grid-dot:rgba(242,241,238,.075); }
+  .current.light { --bg:#f4f4f2; --panel:#ffffff; --panel2:#f7f7f5; --border:#e3e3de; --border2:#d1d1cb; --text:#111113; --muted:#5b5b61; --accent:#f96a02; --accent2:#127a47; --warn:#7a5a00; --bad:#c8261c; --grid-dot:rgba(17,17,19,.08); }
+  /* ---- A: Brasa (tone-on-tone laranja queimado) ---- */
+  .opta { --bg:#0b0b0c; --panel:#121214; --panel2:#18181b; --border:#25252a; --border2:#303036; --text:#f2f1ee; --muted:#8e8e93; --accent:#f96a02; --accent2:#e07a1f; --l3:#c2701c; --warn:#e9c46a; --bad:#e5484d; --grid-dot:rgba(242,241,238,.075); }
+  .opta.light { --bg:#f4f4f2; --panel:#ffffff; --panel2:#f7f7f5; --border:#e3e3de; --border2:#d1d1cb; --text:#111113; --muted:#5b5b61; --accent:#f96a02; --accent2:#a64200; --l3:#8f3b00; --warn:#7a5a00; --bad:#b91c1c; --grid-dot:rgba(17,17,19,.08); }
+  /* ---- B: Cobre & Osso ---- */
+  .optb { --bg:#0c0b0a; --panel:#141312; --panel2:#1b1917; --border:#2a2723; --border2:#36312b; --text:#f4f0e8; --muted:#9a9388; --accent:#f96a02; --accent2:#d19a66; --l3:#b87333; --warn:#d9b26f; --bad:#d9534f; --grid-dot:rgba(244,240,232,.07); }
+  .optb.light { --bg:#f5f2ec; --panel:#fffdf9; --panel2:#f8f4ed; --border:#e5ded2; --border2:#d6cdbf; --text:#15130f; --muted:#655e54; --accent:#f96a02; --accent2:#8c4a1e; --l3:#7a3e16; --warn:#7a5a00; --bad:#b42318; --grid-dot:rgba(21,19,15,.075); }
+  /* ---- C: Osso & Brasa (sucesso neutro quente) ---- */
+  .optc { --bg:#0c0b0a; --panel:#141312; --panel2:#1b1917; --border:#2a2723; --border2:#36312b; --text:#f4f0e8; --muted:#9a9388; --accent:#f96a02; --accent2:#e7dfd2; --l3:#d19a66; --warn:#e9c46a; --bad:#e5484d; --grid-dot:rgba(244,240,232,.07); }
+  .optc.light { --bg:#f5f2ec; --panel:#fffdf9; --panel2:#f8f4ed; --border:#e5ded2; --border2:#d6cdbf; --text:#15130f; --muted:#655e54; --accent:#f96a02; --accent2:#3f3a33; --l3:#8c4a1e; --warn:#7a5a00; --bad:#b42318; --grid-dot:rgba(21,19,15,.075); }
+</style>
+</head>
+<body>
+<h1>VExShade — estudo de paletas</h1>
+<p class="sub">Tema escuro · quatro variações do mesmo ecrã (Analytics/Visão geral) · laranja como ação, “ok/L3” sem verde</p>
+<div class="grid" id="grid"></div>
+<script>
+const options = [
+  { cls: 'current', name: 'Atual', tag: 'referência — verde #3CCF8E', sw: [['#f96a02','accent'],['#3ccf8e','ok/L3'],['#e9c46a','warn'],['#ff6b61','bad'],['#121214','painel'],['#f2f1ee','texto']], swLight: [['#f96a02','accent'],['#127a47','ok/L3'],['#7a5a00','warn'],['#c8261c','bad'],['#ffffff','painel'],['#111113','texto']] },
+  { cls: 'opta', name: 'A · Brasa', tag: 'recomendado — verde vira laranja queimado', sw: [['#f96a02','accent'],['#e07a1f','ok'],['#c2701c','L3'],['#e9c46a','warn'],['#e5484d','bad'],['#121214','painel']], swLight: [['#f96a02','accent'],['#a64200','ok'],['#8f3b00','L3'],['#7a5a00','warn'],['#b91c1c','bad'],['#ffffff','painel']] },
+  { cls: 'optb', name: 'B · Cobre & Osso', tag: 'mais sóbrio — neutros quentes + cobre', sw: [['#f96a02','accent'],['#d19a66','ok'],['#b87333','L3'],['#d9b26f','warn'],['#d9534f','bad'],['#141312','painel']], swLight: [['#f96a02','accent'],['#8c4a1e','ok'],['#7a3e16','L3'],['#7a5a00','warn'],['#b42318','bad'],['#fffdf9','painel']] },
+  { cls: 'optc', name: 'C · Osso & Brasa', tag: 'monocromático — sucesso em osso, sem verde', sw: [['#f96a02','accent'],['#e7dfd2','ok'],['#d19a66','L3'],['#e9c46a','warn'],['#e5484d','bad'],['#141312','painel']], swLight: [['#f96a02','accent'],['#3f3a33','ok'],['#8c4a1e','L3'],['#7a5a00','warn'],['#b42318','bad'],['#fffdf9','painel']] },
+];
+const light = new URLSearchParams(location.search).get('theme') === 'light';
+if (light) { document.body.classList.add('light'); document.querySelector('.sub').textContent = 'Tema claro · quatro variações do mesmo ecrã (Analytics/Visão geral) · laranja como ação, “ok/L3” sem verde'; }
+function bars() {
+  return [38, 55, 42, 70, 64, 88, 76, 95].map((h, i) => `<div class="bar"><i class="c-ok" style="height:${Math.round(h*0.28)}px"></i><i class="c-allow" style="height:${h}px"></i><i class="c-warn" style="height:${i%3===0?Math.round(h*0.12):2}px"></i></div>`).join('');
+}
+function frame(o) {
+  return `<div class="frame ${o.cls} ${light?'light':''}">
+    <div class="frame-head"><div><div class="name">${o.name}</div><div class="tagline">${o.tag}</div></div><span class="badge">proposta</span></div>
+    <div class="app">
+      <aside class="side"><div class="brand"><span class="tri"></span><span>VEx</span>Shade</div><div class="nav"><div class="navi on">Visão geral</div><div class="navi">Analytics</div><div class="navi">Relatório</div><div class="navi">Sessões <span style="float:right">1</span></div><div class="navi">Escopo</div><div class="navi">Gateways L3</div></div></aside>
+      <main class="main">
+        <div class="top"><div class="title">Analytics <small>janela 24h · audit.jsonl + SQLite</small></div><div class="pills"><span class="pill ok">broker online</span><span class="pill ok">Tor ok</span><span class="pill ok">L3 ativo</span><span class="pill">auto-rotação 3×</span><span class="pill bad">1 erro</span></div></div>
+        <div class="kpis"><div class="kpi"><div class="k">Permitidas</div><div class="v">168</div><div class="s">conexões TCP</div></div><div class="kpi"><div class="k">Requisições</div><div class="v">212</div><div class="s">2xx/3xx: 94%</div></div><div class="kpi"><div class="k">Negadas</div><div class="v">16</div><div class="s">escopo + rate</div></div><div class="kpi"><div class="k">Auto-rotações</div><div class="v">2</div><div class="s">burnlist + bloqueio</div></div></div>
+        <div class="panel"><h3>Tráfego por período</h3><div class="legend"><span><i class="dot c-allow"></i>conexões permitidas</span><span><i class="dot c-ok"></i>requisições HTTP</span><span><i class="dot c-warn"></i>negadas</span><span><i class="dot c-bad"></i>erros</span></div><div class="chart">${bars()}</div></div>
+        <div class="panel"><div class="row"><button class="btn primary">Criar sessão</button><button class="btn good">Rotacionar</button><button class="btn danger">Fechar</button><span class="tag tor">tor</span><span class="tag l3">l3 · wireguard</span><span class="pill ok">exits 2 ok</span><span class="pill warn">política em revisão</span></div><div class="row"><span class="pill ok">Redis conectado</span><span class="pill ok">histórico SQLite 191 amostras</span><span class="pill ok">GeoIP ativo</span><span class="pill ok">REPORT_SIGNING_KEY</span></div></div>
+      </main>
+    </div>
+    <div class="swatches">${(light ? (o.swLight || o.sw) : o.sw).map(([hex,label]) => `<span class="sw"><i style="background:${hex}"></i>${label} ${hex}</span>`).join('')}</div>
+  </div>`;
+}
+document.getElementById('grid').innerHTML = options.map(frame).join('');
+</script>
+</body>
+</html>

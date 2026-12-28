@@ -1,0 +1,21 @@
+# Exemplo de escopo de engajamento (copie o formato para policy/scope.yaml).
+# Só coloque aqui alvos PÚBLICOS que você tem autorização por escrito para testar.
+#
+# Regras:
+#  - domains: "example.com" casa só com o apex; "*.example.com" casa com
+#    subdomínios (não com o apex). IP literal não é aceito aqui.
+#  - cidrs: apenas faixas públicas globais (redes privadas/reservadas são rejeitadas).
+#  - Qualquer coisa fora de allow é negada (default: deny é obrigatório).
+#  - rate_limit: token bucket por (sessão, alvo).
+
+version: 1
+default: deny
+allow:
+  domains:
+    - example.com
+    - "*.example.com"
+  cidrs:
+    - 93.184.216.0/24   # substitua pela faixa pública autorizada do seu engajamento
+rate_limit:
+  per_target_rps: 2.0
+  burst: 5

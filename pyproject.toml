@@ -1,0 +1,46 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "egress"
+version = "0.1.0"
+description = "VExShade — anonymous egress routing and OPSEC anonymization for penetration testing and vulnerability research (Tor proxy + L3 VPN egress, MCP and web UI)."
+readme = "README.md"
+requires-python = ">=3.11"
+license = { file = "LICENSE" }
+dependencies = [
+  "pyyaml>=6.0",
+  "fastapi>=0.115",
+  "uvicorn>=0.30",
+  "httpx[socks]>=0.27",
+  "jinja2>=3.1",
+  "pydantic>=2.7",
+  "fastmcp>=2.10,<3",
+  "maxminddb>=2.6",
+  "redis>=5.0",
+  "cryptography>=42.0",
+]
+
+[project.optional-dependencies]
+dev = ["pytest>=8", "pytest-asyncio>=0.23"]
+
+[project.scripts]
+egress-broker = "egress.broker.app:main"
+egress-mcp = "egress.mcp_server:main"
+egress-web = "egress.web.main:main"
+egress-lb = "egress.lb:main"
+egress-gateway = "egress.gateway.supervisor:main"
+egress-gateway-worker = "egress.gateway.dispatch:main"
+egress-gateway-health = "egress.gateway.health:main"
+egress-openvpn-up = "egress.gateway.openvpn_up:main"
+egress-toolbox-agent = "egress.toolbox_agent:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+"egress.web" = ["templates/*.html", "static/*.png"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
