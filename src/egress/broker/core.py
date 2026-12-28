@@ -705,7 +705,7 @@ class BrokerState:
         if not yaml_text:
             raise EngagementError("não há escopo salvo em backup")
         self.set_policy(yaml_text)
-        self._audit("engagement_restore_backup", detail="escopo restaurado do backup")
+        self._audit("engagement_restore_backup", detail="scope restored from backup")
         return {"restored": True, "engagements": self.engagements_info()}
 
     def enforce_engagement_expiry(self, now: float | None = None) -> dict[str, Any] | None:

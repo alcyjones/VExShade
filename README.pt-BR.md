@@ -53,6 +53,22 @@
 
 ---
 
+## Capturas de tela
+
+Todas as capturas usam **dados sintéticos de demonstração** em uma stack isolada — `example.com`, “Demo Engagement — Example”, sessões `demo-*` e um perfil WireGuard fictício — **sem engajamentos, escopos ou tráfego reais de clientes**.
+
+![Dashboard do VExShade — Visão geral (escuro)](docs/screenshots/02-overview-dark.png)
+
+| | |
+|---|---|
+| <img src="docs/screenshots/01-login-dark.png" alt="Tela de login" width="100%"><br>**Login** — inglês padrão com seletor EN/PT | <img src="docs/screenshots/14-overview-light.png" alt="Visão geral — tema claro" width="100%"><br>**Visão geral — tema claro** |
+| <img src="docs/screenshots/03-sessions-dark.png" alt="Sessões" width="100%"><br>**Sessões** — proxy (Tor/estático) e gateways L3 com localização e TTL | <img src="docs/screenshots/04-session-drawer-dark.png" alt="Drawer da sessão" width="100%"><br>**Drawer da sessão** — exit observado, comandos e playgrounds |
+| <img src="docs/screenshots/05-analytics-dark.png" alt="Analytics" width="100%"><br>**Analytics** — tráfego, exits, status HTTP, cobertura e uptime | <img src="docs/screenshots/06-report-dark.png" alt="Prévia do relatório" width="100%"><br>**Prévia do relatório** — assinado (HMAC-SHA256 + Ed25519) com exportações |
+| <img src="docs/screenshots/07-scope-dark.png" alt="Escopo" width="100%"><br>**Escopo** — formulário de allowlist (default deny) e testador de política | <img src="docs/screenshots/08-engagements-dark.png" alt="Engajamentos" width="100%"><br>**Engajamentos** — escopo + janela de validade com expiração fail-closed |
+| <img src="docs/screenshots/09-vpn-connections-dark.png" alt="Conexões VPN" width="100%"><br>**Conexões VPN** — biblioteca de perfis VPN e proxies estáticos | <img src="docs/screenshots/10-integrations-dark.png" alt="Integrações" width="100%"><br>**Integrações** — diagnóstico ao vivo, MCP/ARTEX e comandos |
+| <img src="docs/screenshots/11-mcp-governance-dark.png" alt="Governança MCP" width="100%"><br>**Governança MCP** — tokens por agente, allowlist e aprovações humanas | <img src="docs/screenshots/12-audit-dark.png" alt="Auditoria" width="100%"><br>**Auditoria** — eventos encadeados, exit IP, filtros, verify e exportação |
+| <img src="docs/screenshots/13-documentation-dark.png" alt="Documentação" width="100%"><br>**Documentação** — guia pesquisável dentro do console | <img src="docs/screenshots/15-overview-pt-BR.png" alt="Visão geral — Português" width="100%"><br>**Console em português** — mesma UI pelo seletor EN/PT |
+
 ## Arquitetura
 
 ```

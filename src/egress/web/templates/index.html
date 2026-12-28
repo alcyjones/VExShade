@@ -395,7 +395,7 @@
             </div>
             <div class="card">
               <h3>Plan B · L3 (all protocols)</h3>
-              <p style="margin:4px 0">L3 gateway with nftables kill switch: <strong>WireGuard direto</strong> (e.g. Mullvad — the target sees the VPN IP, but the VPN provider sees your real IP) or <strong>OpenVPN TCP through Tor</strong> (VPN over Tor). The toolbox shares the gateway netns: TCP, UDP, ICMP and raw scans.</p>
+              <p style="margin:4px 0">L3 gateway with nftables kill switch: <strong>WireGuard direct</strong> (e.g. Mullvad — the target sees the VPN IP, but the VPN provider sees your real IP) or <strong>OpenVPN TCP through Tor</strong> (VPN over Tor). The toolbox shares the gateway netns: TCP, UDP, ICMP and raw scans.</p>
               <p class="muted mono" style="margin:0">gw-1 / gw-2 · toolbox-1 / toolbox-2 · GATEWAY_MODE=auto</p>
             </div>
           </div>
@@ -727,7 +727,7 @@
         <div class="panel" id="vpnPanel">
           <h2>VPN profiles (WireGuard direct / OpenVPN over Tor)</h2>
           <p class="muted" style="margin-top:0">Paste the contents of the file <span class="mono">.conf</span> (WireGuard/wg-quick) or <span class="mono">.ovpn</span> (OpenVPN TCP) from your provider or load the file below. The profile is validated/normalized, stored with restricted permissions and can be applied to <span class="mono">gw-1</span>/<span class="mono">gw-2</span> without restarting containers or using the CLI. Keys and passwords are never returned by the API after being saved.</p>
-          <div class="notice info"><strong>WireGuard direto:</strong> the target sees the VPN IP, but the provider sees your real IP (no Tor) — kill switch remains fail-closed. <strong>OpenVPN:</strong> goes out over TCP 443 through Tor (VPN over Tor) and requires username/password. When applying/removing a profile, the gateway enters lockdown and reloads the tunnel in a few seconds.</div>
+          <div class="notice info"><strong>WireGuard direct:</strong> the target sees the VPN IP, but the provider sees your real IP (no Tor) — kill switch remains fail-closed. <strong>OpenVPN:</strong> goes out over TCP 443 through Tor (VPN over Tor) and requires username/password. When applying/removing a profile, the gateway enters lockdown and reloads the tunnel in a few seconds.</div>
           <div class="form-section">
             <div class="panel-head" style="margin-bottom:8px">
               <h3 id="vpnFormTitle" style="margin:0;font-size:13.5px">New VPN profile</h3>
@@ -742,7 +742,7 @@
               <div class="field" style="width:235px">
                 <label for="vpnType">VPN type</label>
                 <select id="vpnType">
-                  <option value="wireguard">WireGuard direto (UDP)</option>
+                  <option value="wireguard">WireGuard direct (UDP)</option>
                   <option value="openvpn">OpenVPN TCP over Tor</option>
                 </select>
                 <span class="help" id="vpnTypeHelp"></span>
@@ -844,7 +844,7 @@
             <summary>Advanced reference — CLI import, files and provider examples</summary>
             <div>
               <p class="muted" style="margin-top:0">The dashboard covers the normal flow (WireGuard, OpenVPN and SOCKS5). For automation/local files, the scripts remain available:</p>
-              <p><strong>WireGuard direto (Mullvad/VPS)</strong> — <span class="mono">configs/vpn/examples/mullvad/</span>:</p>
+              <p><strong>WireGuard direct (Mullvad/VPS)</strong> — <span class="mono">configs/vpn/examples/mullvad/</span>:</p>
               <pre>python3 scripts/import_wireguard.py --name gw-1 \
   --input ~/Downloads/mullvad_wireguard_macos_br_sao/br-sao-wg-201.conf</pre>
               <p><strong>OpenVPN TCP 443 over Tor (IVPN/AirVPN)</strong> — <span class="mono">configs/vpn/examples/ivpn/</span>:</p>
@@ -1752,8 +1752,8 @@
     return isNaN(d.getTime()) ? null : d.toISOString();
   }
   function engWindowPill(status) {
-    if (status === 'open') return '<span class="pill ok">aberto</span>';
-    if (status === 'upcoming') return '<span class="pill warn">agendado</span>';
+    if (status === 'open') return '<span class="pill ok">open</span>';
+    if (status === 'upcoming') return '<span class="pill warn">scheduled</span>';
     if (status === 'expired') return '<span class="pill bad">expired</span>';
     return '<span class="pill">' + esc(status || '—') + '</span>';
   }
@@ -1918,7 +1918,7 @@
         const mismatch = data.active_scope_matches === false ? '<div class="notice" style="margin-top:8px">The current <span class="mono">scope.yaml</span> does not match this engagement\'s scope (it may have been edited in the Scope tab). Save the engagement to sync or reactivate it.</div>' : '';
         activeBox.innerHTML = '<div class="kv">' +
           '<div><div class="k">Engagement</div><div class="v"><strong>' + esc(a.name) + '</strong> · <span class="mono">' + esc(a.id) + '</span> ' + engWindowPill(a.window_status) + '</div></div>' +
-          '<div><div class="k">Cliente</div><div class="v">' + esc(a.client || '—') + '</div></div>' +
+          '<div><div class="k">Client</div><div class="v">' + esc(a.client || '—') + '</div></div>' +
           '<div><div class="k">Window</div><div class="v">' + (a.starts_at ? esc(fmtTime(a.starts_at)) : 'starts immediately') + ' → ' + (a.ends_at ? esc(fmtTime(a.ends_at)) : 'no end date') + '</div></div>' +
           '<div><div class="k">Applied scope</div><div class="v">' + esc((scope.domains || []).length) + ' domain(s) · ' + esc((scope.cidrs || []).length) + ' CIDR(s) · rate ' + esc((scope.rate_limit || {}).per_target_rps) + '/s</div></div>' +
           '<div><div class="k">Linked sessions</div><div class="v">' + esc(state.sessions.filter((x) => x.engagement_id === a.id).length) + ' active with this engagement</div></div>' +
@@ -1953,7 +1953,7 @@
         '<td>' + engWindowPill(e.window_status) + '</td>' +
         '<td>' + esc((scope.domains || []).length) + ' dom · ' + esc((scope.cidrs || []).length) + ' cidr · ' + esc((scope.rate_limit || {}).per_target_rps) + '/s</td>' +
         '<td class="actions-cell"><div class="actions">' +
-        (isActive ? '' : '<button class="sm good admin-only" type="button" onclick="egress.activateEngagement(\'' + esc(e.id) + '\')">ativar</button>') +
+        (isActive ? '' : '<button class="sm good admin-only" type="button" onclick="egress.activateEngagement(\'' + esc(e.id) + '\')">activate</button>') +
         '<button class="sm ghost admin-only" type="button" onclick="egress.editEngagement(\'' + esc(e.id) + '\')">edit</button>' +
         (isActive ? '' : '<button class="sm danger admin-only" type="button" onclick="egress.deleteEngagement(\'' + esc(e.id) + '\')">delete</button>') +
         '</div></td></tr>';
@@ -1997,7 +1997,7 @@
           const appr = (a.approval_tools || []).map((t) => '<span class="chip mono">' + esc(t) + '</span>').join(' ') || '<span class="muted">—</span>';
           return '<tr><td><strong>' + esc(a.name) + '</strong><br><span class="muted mono" style="font-size:11px">' + esc(a.id) + '</span></td>' +
             '<td>' + tools + '</td><td>' + appr + '</td>' +
-            '<td>' + (a.last_used_at ? esc(fmtTime(new Date(a.last_used_at * 1000).toISOString())) : '<span class="muted">nunca</span>') + '</td>' +
+            '<td>' + (a.last_used_at ? esc(fmtTime(new Date(a.last_used_at * 1000).toISOString())) : '<span class="muted">never</span>') + '</td>' +
             '<td class="actions-cell"><div class="actions">' +
             '<button class="sm ghost admin-only" type="button" onclick="egress.rotateMcpAgent(\'' + esc(a.id) + '\')">rotate token</button>' +
             '<button class="sm danger admin-only" type="button" onclick="egress.deleteMcpAgent(\'' + esc(a.id) + '\')">delete</button></div></td></tr>';
@@ -2009,21 +2009,21 @@
     const apCnt = $('#approvalsCount');
     const approvals = state.approvals || [];
     const pending = approvals.filter((x) => x.status === 'pending');
-    if (apCnt) apCnt.textContent = '· ' + pending.length + ' pendente(s)';
+    if (apCnt) apCnt.textContent = '· ' + pending.length + ' pending';
     if (apEl) {
       if (!approvals.length) {
         apEl.innerHTML = '<div class="empty">No approval requests (pending or recent).</div>';
       } else {
         const rows = approvals.slice(0, 30).map((a) => {
           const isPending = a.status === 'pending';
-          const pill = isPending ? '<span class="pill warn">pendente</span>' : a.status === 'approved' ? '<span class="pill ok">aprovado</span>' : a.status === 'denied' ? '<span class="pill bad">denied</span>' : '<span class="pill">' + esc(a.status) + '</span>';
+          const pill = isPending ? '<span class="pill warn">pending</span>' : a.status === 'approved' ? '<span class="pill ok">approved</span>' : a.status === 'denied' ? '<span class="pill bad">denied</span>' : '<span class="pill">' + esc(a.status) + '</span>';
           const sum = a.summary && Object.keys(a.summary).length ? '<span class="mono" style="font-size:11px;word-break:break-all">' + esc(JSON.stringify(a.summary).slice(0, 220)) + '</span>' : '<span class="muted">—</span>';
           const secs = isPending ? Math.max(0, Math.round((a.expires_at || 0) - (Date.now() / 1000))) : 0;
           return '<tr><td class="mono">' + esc(a.id) + '<br><span class="muted" style="font-size:11px">' + esc(fmtTime(new Date((a.created_at || 0) * 1000).toISOString())) + '</span></td>' +
             '<td>' + esc(a.agent || '—') + '</td><td class="mono">' + esc(a.tool || '—') + '</td><td class="mono">' + esc(a.session_id || '—') + '</td>' +
             '<td>' + sum + '</td><td>' + pill + (isPending ? ' <span class="muted">' + esc(secs) + 's</span>' : (a.decided_by ? '<br><span class="muted" style="font-size:11px">by ' + esc(a.decided_by) + '</span>' : '')) + '</td>' +
             '<td class="actions-cell"><div class="actions">' + (isPending
-              ? '<button class="sm good write-only" type="button" onclick="egress.decideApproval(\'' + esc(a.id) + '\', true)">aprovar</button><button class="sm danger write-only" type="button" onclick="egress.decideApproval(\'' + esc(a.id) + '\', false)">negar</button>'
+              ? '<button class="sm good write-only" type="button" onclick="egress.decideApproval(\'' + esc(a.id) + '\', true)">approve</button><button class="sm danger write-only" type="button" onclick="egress.decideApproval(\'' + esc(a.id) + '\', false)">deny</button>'
               : '') + '</div></td></tr>';
         }).join('');
         apEl.innerHTML = '<div class="table-wrap"><table><thead><tr><th>request</th><th>agent</th><th>tool</th><th>session</th><th>summary</th><th>status</th><th>actions</th></tr></thead><tbody>' + rows + '</tbody></table></div>';
@@ -2041,10 +2041,10 @@
     el.classList.remove('muted');
     el.innerHTML = '<div class="kv">' +
       '<div><div class="k">Rate limit / burnlist</div><div class="v">' + (rl.connected ? '<span class="pill ok">Redis connected</span> shared across replicas' : (rl.enabled ? '<span class="pill warn">Redis disconnected</span> local in-memory fallback' : 'in memory (per replica) — set <span class="mono">REDIS_URL</span>')) + '</div></div>' +
-      '<div><div class="k">Agentes MCP</div><div class="v">' + esc(g.mcp_agents !== undefined ? g.mcp_agents : (state.mcpAgents || []).length) + ' cadastrado(s) · ' + esc(g.approvals_pending !== undefined ? g.approvals_pending : 0) + ' pending approval(s)</div></div>' +
+      '<div><div class="k">MCP agents</div><div class="v">' + esc(g.mcp_agents !== undefined ? g.mcp_agents : (state.mcpAgents || []).length) + ' registered · ' + esc(g.approvals_pending !== undefined ? g.approvals_pending : 0) + ' pending approval(s)</div></div>' +
       '<div><div class="k">Active engagement</div><div class="v">' + (g.active_engagement ? '<span class="mono">' + esc(g.active_engagement) + '</span>' : '<span class="muted">none</span>') + '</div></div>' +
-      '<div><div class="k">Assinatura Ed25519</div><div class="v">' + (rep.ed25519_enabled ? 'enabled · key_id <span class="mono">' + esc(rep.ed25519_key_id || '—') + '</span>' : '<span class="muted">unavailable (cryptography missing)</span>') + '</div></div>' +
-      '<div><div class="k">Checkpoints externos</div><div class="v">' + esc(g.checkpoints !== undefined ? g.checkpoints : ((cp.count !== undefined) ? cp.count : 0)) + ' gravado(s) · webhook ' + (cp.url_configured ? 'configured' : 'not configured') + '</div></div>' +
+      '<div><div class="k">Ed25519 signature</div><div class="v">' + (rep.ed25519_enabled ? 'enabled · key_id <span class="mono">' + esc(rep.ed25519_key_id || '—') + '</span>' : '<span class="muted">unavailable (cryptography missing)</span>') + '</div></div>' +
+      '<div><div class="k">External checkpoints</div><div class="v">' + esc(g.checkpoints !== undefined ? g.checkpoints : ((cp.count !== undefined) ? cp.count : 0)) + ' stored · webhook ' + (cp.url_configured ? 'configured' : 'not configured') + '</div></div>' +
       '</div>';
   }
   async function createMcpAgent() {
@@ -2483,7 +2483,7 @@
     const ico = $('#refreshIco'); if (ico) ico.classList.add('spin');
     try {
       const r = await Promise.all([api('health'), api('config'), api('sessions'), api('audit?limit=20'), api('pool')]);
-      state.health = r[0]; state.config = r[1]; state.sessions = r[2].sessions || []; state.recentAudit = r[3].entries || [];
+      state.health = r[0]; state.config = r[1]; if (r[1] && r[1].engagement) state.engagements = r[1].engagement; state.sessions = r[2].sessions || []; state.recentAudit = r[3].entries || [];
       state.pool = r[4] || state.pool;
       await loadGeoOptions();
       if (state.health && state.health.broker_time) state.brokerOffset = state.health.broker_time - Date.now() / 1000;
@@ -2874,7 +2874,7 @@
     const probeCard = (label, ep, hint) => {
       if (!ep) return { t: label, big: 'not configured', sub: 'add the URL to <span class="mono">MCP_PROBE_URLS</span> in the broker', cls: 'muted' };
       if (!ep.reachable) return { t: label, big: 'unreachable', sub: esc((ep.error || 'no response').slice(0, 120)) + ' · ' + esc(ep.url || ''), cls: 'bad-text' };
-      const auth = ep.auth_required ? 'exige Bearer' : 'auth not required';
+      const auth = ep.auth_required ? 'requires Bearer' : 'auth not required';
       return { t: label, big: 'online · HTTP ' + esc(ep.http_status), sub: esc(hint || '') + ' · ' + auth + ' · ' + esc(ep.latency_ms) + ' ms<div class="mono" style="font-size:11px">' + esc(ep.url || '') + '</div>', cls: 'ok-text' };
     };
     const clients = d.clients_24h || {};
@@ -2906,7 +2906,7 @@
     }
     // ferramentas MCP
     const tools = state.integrationTools || [];
-    const cnt = $('#intToolsCount'); if (cnt) cnt.textContent = tools.length ? '· ' + tools.length + ' ferramentas' : '';
+    const cnt = $('#intToolsCount'); if (cnt) cnt.textContent = tools.length ? '· ' + tools.length + ' tools' : '';
     const tEl = $('#integrationTools');
     if (tEl) {
       tEl.classList.remove('muted');
@@ -3169,7 +3169,7 @@ Exit by location: exit_pref={"mode":"countries","countries":["DE","NL"]} | {"mod
       '<span class="pill ' + (ar.enabled ? 'ok' : '') + '">auto-rotation ' + (ar.enabled ? (esc(ar.threshold) + '× ' + esc((ar.statuses || []).join('/')) + ' in ' + fmtDur(ar.window_seconds)) : 'off') + '</span>' +
       '<span class="pill">burnlist active: ' + esc(ar.burned_exits_active === undefined ? '—' : ar.burned_exits_active) + '</span>' +
       '<span class="pill ' + (mt.enabled ? 'ok' : '') + '">metrics ' + (mt.enabled ? (':' + esc(mt.port) + '/metrics') : 'off') + '</span>' +
-      '<span class="pill ' + (hs.connected ? 'ok' : '') + '">SQLite history ' + (!hs.enabled ? 'off' : (hs.connected ? (esc(hs.samples === undefined ? 0 : hs.samples) + ' amostra(s)') : 'unavailable')) + '</span>' +
+      '<span class="pill ' + (hs.connected ? 'ok' : '') + '">SQLite history ' + (!hs.enabled ? 'off' : (hs.connected ? (esc(hs.samples === undefined ? 0 : hs.samples) + ' sample(s)') : 'unavailable')) + '</span>' +
       '<span class="pill ' + (se.enabled ? 'ok' : '') + '">static egress ' + (se.enabled ? (esc(se.count) + ' proxy(s)') : 'off') + '</span>';
     const cov = st.exit_coverage || {};
     const ca = cov.connect_allow || { total: 0, with_exit_ip: 0 };
@@ -3180,11 +3180,11 @@ Exit by location: exit_pref={"mode":"countries","countries":["DE","NL"]} | {"mod
     const okPct = httpTotal > 0 ? Math.round(100 * ((https['2xx'] || 0) + (https['3xx'] || 0)) / httpTotal) : null;
     const kpis = [
       ['Allowed', t.allowed || 0, 'TCP connections via proxy'],
-      ['HTTP requests', t.http_requests || 0, httpTotal > 0 ? ('sucesso 2xx/3xx: ' + okPct + '%') : 'via Tor'],
+      ['HTTP requests', t.http_requests || 0, httpTotal > 0 ? ('success 2xx/3xx: ' + okPct + '%') : 'via Tor'],
       ['Denied', t.denied || 0, 'scope + rate limit'],
       ['Errors', t.errors || 0, 'Tor/HTTP'],
-      ['Exit IPs distintos', t.exit_ips_distinct || 0, 'observed in the window'],
-      ['Cobertura exit IP', covPct === null ? '—' : (covPct + '%'), 'traffic events with exit IP'],
+      ['Distinct exit IPs', t.exit_ips_distinct || 0, 'observed in the window'],
+      ['Exit IP coverage', covPct === null ? '—' : (covPct + '%'), 'traffic events with exit IP'],
       ['Sessions created', t.sessions_created || 0, (t.sessions_closed || 0) + ' closed · ' + (t.sessions_expired || 0) + ' expired'],
       ['L3 executions', t.exec_allowed || 0, 'run_tool via gateway'],
       ['Auto-rotations', t.auto_rotations || 0, 'burnlist + blocks']
@@ -3261,7 +3261,7 @@ Exit by location: exit_pref={"mode":"countries","countries":["DE","NL"]} | {"mod
     if (!h.enabled) { el.innerHTML = '<div class="empty">SQLite history disabled (HISTORY_DB_PATH empty).</div>'; return; }
     const daily = h.daily || []; const sm = h.summary || {};
     const chips = [
-      ['eventos', sm.events || 0], ['allowed', sm.allow || 0], ['HTTP', sm.http || 0],
+      ['events', sm.events || 0], ['allowed', sm.allow || 0], ['HTTP', sm.http || 0],
       ['denied', sm.deny || 0], ['errors', sm.error || 0], ['auto-rotations', sm.auto_rotations || 0]
     ].map((x) => '<span class="chip">' + esc(x[0]) + ' <strong>' + esc(x[1]) + '</strong></span>').join('');
     const maxEv = Math.max(1, ...daily.map((d) => d.events || 0));
@@ -3339,9 +3339,9 @@ Exit by location: exit_pref={"mode":"countries","countries":["DE","NL"]} | {"mod
     const edSig = sig.ed25519 || null;
     if (sigPill) { sigPill.textContent = sig.alg ? (sig.alg + (edSig ? ' + Ed25519' : '') + ' · key_id ' + sig.key_id) : 'unsigned'; sigPill.className = 'pill ' + (sig.signature ? 'ok' : 'bad'); }
     const statRows = [
-      ['eventos', t.events || 0], ['allowed', t.allowed || 0], ['HTTP requests', t.http_requests || 0],
+      ['events', t.events || 0], ['allowed', t.allowed || 0], ['HTTP requests', t.http_requests || 0],
       ['denied', t.denied || 0], ['errors', t.errors || 0], ['auto-rotations', t.auto_rotations || 0],
-      ['exit IPs distintos', t.exit_ips_distinct || 0], ['sessions created', t.sessions_created || 0],
+      ['distinct exit IPs', t.exit_ips_distinct || 0], ['sessions created', t.sessions_created || 0],
       ['sessions closed', t.sessions_closed || 0], ['sessions expired', t.sessions_expired || 0],
       ['L3 executions', t.exec_allowed || 0], ['exit checks', t.egress_checks || 0]
     ];
@@ -3353,7 +3353,7 @@ Exit by location: exit_pref={"mode":"countries","countries":["DE","NL"]} | {"mod
     ).join('');
     box.innerHTML =
       '<div class="muted" style="font-size:12.5px;margin-bottom:10px">Generated at <strong>' + esc(fmtTime(r.generated_at)) + '</strong> · window <strong>' + esc(r.window) + '</strong> (' + esc(r.window_seconds) + ' s) · schema <span class="mono">' + esc(r.schema) + '</span> · VExShade v' + esc((r.system || {}).version || '?') + '</div>' +
-      '<div class="panel" style="margin-bottom:12px;padding:10px 12px"><div class="k muted" style="font-size:11px;letter-spacing:0">Assinatura HMAC-SHA256' + (edSig ? ' + Ed25519' : '') + '</div>' +
+      '<div class="panel" style="margin-bottom:12px;padding:10px 12px"><div class="k muted" style="font-size:11px;letter-spacing:0">Signature HMAC-SHA256' + (edSig ? ' + Ed25519' : '') + '</div>' +
       '<div class="mono" style="font-size:11.5px;word-break:break-all;margin-top:4px">alg: ' + esc(sig.alg || '—') + ' · key_id: ' + esc(sig.key_id || '—') + '<br>payload_sha256: ' + esc(sig.payload_sha256 || '—') + '<br>signature: ' + esc(sig.signature || '—') +
       (edSig ? '<br><br>alg: ' + esc(edSig.alg || 'Ed25519') + ' · key_id: ' + esc(edSig.key_id || '—') + '<br>public_key: ' + esc(edSig.public_key || '—') + '<br>signature: ' + esc(edSig.signature || '—') : '') + '</div></div>' +
       '<div class="kv" style="margin-bottom:14px">' +
@@ -3522,7 +3522,7 @@ Exit by location: exit_pref={"mode":"countries","countries":["DE","NL"]} | {"mod
     const entries = (state.drawer.audit || []).slice(0, 50);
     if (!entries.length) tl.innerHTML = '<span class="muted">No audit events for this session.</span>';
     else tl.innerHTML = entries.map((e) => {
-      const detail = [e.detail, e.status ? 'HTTP ' + e.status : '', e.method || '', e.client ? 'via ' + e.client : '', e.actor ? 'ator ' + e.actor : '', e.upstream ? 'upstream ' + e.upstream : '', e.exit_pref ? 'exit ' + e.exit_pref : '', e.exit_ip_error ? 'exit_error: ' + e.exit_ip_error : '', e.exit_ip_stale ? 'exit stale' : '', Array.isArray(e.argv) ? e.argv.join(' ') : (e.argv || '')].filter(Boolean).join(' · ');
+      const detail = [e.detail, e.status ? 'HTTP ' + e.status : '', e.method || '', e.client ? 'via ' + e.client : '', e.actor ? 'actor ' + e.actor : '', e.upstream ? 'upstream ' + e.upstream : '', e.exit_pref ? 'exit ' + e.exit_pref : '', e.exit_ip_error ? 'exit_error: ' + e.exit_ip_error : '', e.exit_ip_stale ? 'exit stale' : '', Array.isArray(e.argv) ? e.argv.join(' ') : (e.argv || '')].filter(Boolean).join(' · ');
       const ex = e.exit_ip ? '<span class="mono">' + esc(e.exit_ip) + '</span> ' + (e.exit_is_tor === true ? '<span class="tag tor">tor</span>' : e.exit_is_tor === false ? '<span class="tag l3">vpn</span>' : '') + (e.exit_geo ? ' <span class="flag" title="' + esc(geoLabel(e.exit_geo, true)) + '">' + esc(flag(e.exit_geo.country)) + '</span>' : '') : '';
       return '<div class="tl-item"><div class="tl-time muted">' + esc(fmtTime(e.ts)) + '</div>' +
         '<div><span class="mono tl-ev">' + esc(e.event) + '</span> ' + ex + (e.target ? ' <span class="mono">' + esc(e.target) + '</span>' : '') + '</div>' +
@@ -3696,9 +3696,9 @@ Exit by location: exit_pref={"mode":"countries","countries":["DE","NL"]} | {"mod
     const pageRows = entries.slice(start, start + state.auditPageSize);
     const arrow = (key) => state.auditSort.key === key ? (state.auditSort.dir === 'asc' ? ' ▲' : ' ▼') : '';
     const th = (key, label) => '<th class="sortable" onclick="egress.sortAudit(\'' + key + '\')" title="sort by ' + label + '">' + label + arrow(key) + '</th>';
-    const head = '<thead><tr>' + th('seq', 'seq') + th('ts', 'when') + th('event', 'evento') + th('session', 'session') + th('plane', 'plane') + th('exit_ip', 'exit IP') + th('target', 'target') + '<th>detalhe</th></tr></thead>';
+    const head = '<thead><tr>' + th('seq', 'seq') + th('ts', 'when') + th('event', 'event') + th('session', 'session') + th('plane', 'plane') + th('exit_ip', 'exit IP') + th('target', 'target') + '<th>detail</th></tr></thead>';
     const rows = pageRows.map((e) => {
-      const detail = [e.detail, e.status ? 'status=' + e.status : '', e.method || '', e.client ? 'via ' + e.client : '', e.actor ? 'ator=' + e.actor : '', e.upstream ? 'upstream=' + e.upstream : '', e.exit_pref ? 'exit=' + e.exit_pref : '', e.exit_ip_error ? 'exit_error=' + e.exit_ip_error : '', e.exit_ip_stale ? 'exit stale' : '', e.argv ? 'argv=' + (Array.isArray(e.argv) ? e.argv.join(' ') : e.argv) : '']
+      const detail = [e.detail, e.status ? 'status=' + e.status : '', e.method || '', e.client ? 'via ' + e.client : '', e.actor ? 'actor=' + e.actor : '', e.upstream ? 'upstream=' + e.upstream : '', e.exit_pref ? 'exit=' + e.exit_pref : '', e.exit_ip_error ? 'exit_error=' + e.exit_ip_error : '', e.exit_ip_stale ? 'exit stale' : '', e.argv ? 'argv=' + (Array.isArray(e.argv) ? e.argv.join(' ') : e.argv) : '']
         .filter(Boolean).join(' · ');
       const exit = e.exit_ip
         ? '<span class="mono">' + esc(e.exit_ip) + '</span> ' + (e.exit_is_tor === true ? '<span class="tag tor">tor</span>' : e.exit_is_tor === false ? '<span class="tag l3">vpn</span>' : '') + exitGeoHtml(e)

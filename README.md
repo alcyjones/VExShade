@@ -28,6 +28,7 @@
 
 ## Contents
 
+- [Screenshots](#screenshots)
 - [Architecture](#architecture)
 - [Quick start](#quick-start)
 - [Web console](#web-console)
@@ -40,6 +41,22 @@
 - [Development and tests](#development-and-tests)
 - [Documentation](#documentation)
 - [License](#license)
+
+## Screenshots
+
+All screenshots use **synthetic demo data** on an isolated stack — `example.com`, “Demo Engagement — Example”, `demo-*` sessions and a fake demo WireGuard profile — with **no real engagements, client scopes or client traffic**.
+
+![VExShade dashboard — Overview (dark)](docs/screenshots/02-overview-dark.png)
+
+| | |
+|---|---|
+| <img src="docs/screenshots/01-login-dark.png" alt="Login screen" width="100%"><br>**Login** — English default with EN/PT selector | <img src="docs/screenshots/14-overview-light.png" alt="Overview — light theme" width="100%"><br>**Overview — light theme** |
+| <img src="docs/screenshots/03-sessions-dark.png" alt="Sessions" width="100%"><br>**Sessions** — proxy (Tor/static) and L3 gateways with exit location and TTL | <img src="docs/screenshots/04-session-drawer-dark.png" alt="Session drawer" width="100%"><br>**Session drawer** — observed exit, commands and playgrounds |
+| <img src="docs/screenshots/05-analytics-dark.png" alt="Analytics" width="100%"><br>**Analytics** — traffic, exits, status codes, coverage and uptime | <img src="docs/screenshots/06-report-dark.png" alt="Report preview" width="100%"><br>**Report preview** — signed report (HMAC-SHA256 + Ed25519) with preview + exports |
+| <img src="docs/screenshots/07-scope-dark.png" alt="Scope" width="100%"><br>**Scope** — guided allowlist form (default deny) and policy tester | <img src="docs/screenshots/08-engagements-dark.png" alt="Engagements" width="100%"><br>**Engagements** — scope + validity window with fail-closed expiry |
+| <img src="docs/screenshots/09-vpn-connections-dark.png" alt="VPN Connections" width="100%"><br>**VPN Connections** — VPN profile library and static proxies | <img src="docs/screenshots/10-integrations-dark.png" alt="Integrations" width="100%"><br>**Integrations** — live diagnostics, MCP/ARTEX and session commands |
+| <img src="docs/screenshots/11-mcp-governance-dark.png" alt="MCP governance" width="100%"><br>**MCP governance** — agent tokens, tool allowlists and human approvals | <img src="docs/screenshots/12-audit-dark.png" alt="Audit" width="100%"><br>**Audit** — hash-chained events, exit IP, filters, verify and export |
+| <img src="docs/screenshots/13-documentation-dark.png" alt="Documentation" width="100%"><br>**Documentation** — searchable in-app guide | <img src="docs/screenshots/15-overview-pt-BR.png" alt="Overview — Portuguese" width="100%"><br>**Portuguese console** — same UI via the EN/PT switch |
 
 ## Architecture
 

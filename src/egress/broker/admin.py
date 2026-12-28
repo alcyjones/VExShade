@@ -280,7 +280,7 @@ def create_admin_app(state: BrokerState) -> FastAPI:
             profile_id=prof["id"],
             name=prof["name"],
             mode=prof["type"],
-            detail="perfil aplicado; gateway recarrega o túnel automaticamente",
+            detail="profile applied; gateway reloads the tunnel automatically",
         )
         return {**out, "reload": "gateway recarrega em ~1-3s (kill switch permanece fail-closed)"}
 
@@ -293,7 +293,7 @@ def create_admin_app(state: BrokerState) -> FastAPI:
             raise HTTPException(status_code=400, detail=str(exc)) from exc
         except OSError as exc:
             raise HTTPException(status_code=500, detail=f"não foi possível remover o perfil VPN: {exc}") from exc
-        state._audit("vpn_profile_detach", gateway=gateway, detail="gateway em lockdown até aplicar novo perfil")
+        state._audit("vpn_profile_detach", gateway=gateway, detail="gateway in lockdown until a new profile is applied")
         return out
 
     @app.get("/api/static-egress")
@@ -350,7 +350,7 @@ def create_admin_app(state: BrokerState) -> FastAPI:
         if not removed:
             raise HTTPException(status_code=404, detail=f"proxy estático não encontrado: {name!r}")
         state.static_upstream_names()
-        state._audit("static_egress_delete", target=name, detail="proxy SOCKS5 estático removido")
+        state._audit("static_egress_delete", target=name, detail="static proxy removed")
         return {"deleted": True, "name": name, "proxies": state.static_egress.admin_list()}
 
     @app.get("/api/report")
@@ -738,7 +738,7 @@ def create_admin_app(state: BrokerState) -> FastAPI:
             name=out["name"],
             allowed_tools=out.get("allowed_tools"),
             approval_tools=out.get("approval_tools"),
-            detail="token exibido uma única vez",
+            detail="token shown only once",
         )
         return {"agent": out, "token": out["token"], "agents": state.mcp_agents.list_public()}
 
@@ -760,7 +760,7 @@ def create_admin_app(state: BrokerState) -> FastAPI:
         except McpAgentError as exc:
             status = 404 if "não encontrado" in str(exc) else 400
             raise HTTPException(status_code=status, detail=str(exc)) from exc
-        state._audit("mcp_agent_rotate", agent=out["id"], name=out["name"], detail="token rotacionado")
+        state._audit("mcp_agent_rotate", agent=out["id"], name=out["name"], detail="token rotated")
         return {"agent": out, "token": out["token"], "agents": state.mcp_agents.list_public()}
 
     @app.delete("/api/mcp/agents/{agent_id}")

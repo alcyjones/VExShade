@@ -2487,7 +2487,7 @@ session_create(plane="l3", exit_pref={"mode":"city","city":"São Paulo","country
     const ico = $('#refreshIco'); if (ico) ico.classList.add('spin');
     try {
       const r = await Promise.all([api('health'), api('config'), api('sessions'), api('audit?limit=20'), api('pool')]);
-      state.health = r[0]; state.config = r[1]; state.sessions = r[2].sessions || []; state.recentAudit = r[3].entries || [];
+      state.health = r[0]; state.config = r[1]; if (r[1] && r[1].engagement) state.engagements = r[1].engagement; state.sessions = r[2].sessions || []; state.recentAudit = r[3].entries || [];
       state.pool = r[4] || state.pool;
       await loadGeoOptions();
       if (state.health && state.health.broker_time) state.brokerOffset = state.health.broker_time - Date.now() / 1000;
